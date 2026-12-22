@@ -638,6 +638,46 @@ class TestTimingBenchmark(unittest.TestCase):
             mock_bench2.assert_not_called()
             mock_rand2.assert_called_once()
 
+    def test_checkpoint_save_and_crash_recovery(self):
+        cfg = dict(cl.DEFAULT_CONFIG)
+        cfg["save_every_n_players"] = 2
+        cfg["auto_save_on_finish"] = True
+        cfg["launch_game"] = False
+        bot = FHMPlayerCreatorBot(cfg, [{"name": "Canada"}], {"Centre": ["Automatic"]}, dry_run=False)
+        players = [cl.PlayerSpec(row_number=i, first_name=f"P{i}", last_name="Test", main_position="Centre") for i in range(1, 6)]
+
+        created_order = []
+        crash_triggered = {"done": False}
+        game_running = {"alive": True}
+
+        def fake_fill(player, _anchor, submit=True):
+            created_order.append(player.first_name)
+            # Simulate a crash during P4 (after checkpoint save at P2)
+            if player.first_name == "P4" and not crash_triggered["done"]:
+                crash_triggered["done"] = True
+                game_running["alive"] = False
+                raise RuntimeError("FHM window vanished")
+
+        def fake_launch(_tpls):
+            game_running["alive"] = True
+            return True
+
+        with patch("fhm_ui._is_game_running", side_effect=lambda: game_running["alive"]), \
+             patch.object(bot, "prepare_qt_templates", return_value={}), \
+             patch.object(bot, "verify_is_july_first", return_value=(7, 1, 1917)), \
+             patch.object(bot, "open_create_player_popup", return_value=DEFAULT_MODAL_ANCHOR), \
+             patch.object(bot, "fill_create_player_form", side_effect=fake_fill), \
+             patch.object(bot, "launch_and_login", side_effect=fake_launch) as mock_launch, \
+             patch.object(bot, "save_game") as mock_save:
+            ok, fail = bot.run_all(players, skip_launch=True)
+
+        self.assertEqual(ok, 5)
+        self.assertEqual(fail, 0)
+        # P1, P2 -> checkpoint save #1 -> P3, P4 (crash!) -> recover from P3 -> P3, P4 -> checkpoint save #2 -> P5 -> final save #3
+        self.assertEqual(created_order, ["P1", "P2", "P3", "P4", "P3", "P4", "P5"])
+        mock_launch.assert_called_once()
+        self.assertEqual(mock_save.call_count, 3)
+
 
 if __name__ == "__main__":
     unittest.main()

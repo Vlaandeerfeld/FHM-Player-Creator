@@ -253,6 +253,7 @@ class FHMPlayerCreatorBot:
         self.launch_command = str(config.get("launch_command") or "steam://rungameid/2936410").strip()
         self.launch_game = bool(config.get("launch_game", True))
         self.auto_save = bool(config.get("auto_save_on_finish", True))
+        self.save_every_n_players = max(0, int(config.get("save_every_n_players", 25)))
         self.close_game = bool(config.get("close_game_on_finish", False))
         self.action_delay = float(config.get("action_delay_sec", 0.35))
         self.step_delay = float(config.get("step_delay_sec", 1.5))
@@ -1473,9 +1474,46 @@ class FHMPlayerCreatorBot:
         # Verify in-game date in the top-right corner is July 1st before attempting any edits
         self.verify_is_july_first()
 
-        succeeded = 0
-        failed = 0
-        for idx, player in enumerate(players, start=1):
+        succeeded_indices = set()
+        failed_indices = set()
+        last_saved_idx = 0
+        unsaved_since_checkpoint = 0
+        consecutive_crashes = 0
+        max_crash_recoveries = 3
+
+        def _recover_from_crash(at_idx: int) -> int:
+            nonlocal consecutive_crashes, unsaved_since_checkpoint, do_launch
+            consecutive_crashes += 1
+            if consecutive_crashes > max_crash_recoveries:
+                raise RuntimeError(
+                    f"FHM 11 crashed {consecutive_crashes} times in a row (last saved player #{last_saved_idx}); aborting."
+                )
+            resume_idx = last_saved_idx + 1
+            logger.error(
+                "FHM 11 crash detected at player #%d! Recovery %d/%d: relaunching and resuming from player #%d (last saved #%d).",
+                at_idx,
+                consecutive_crashes,
+                max_crash_recoveries,
+                resume_idx,
+                last_saved_idx,
+            )
+            # Clear unsaved progress since the last save checkpoint
+            for k in range(resume_idx, at_idx + 1):
+                succeeded_indices.discard(k)
+                failed_indices.discard(k)
+            unsaved_since_checkpoint = 0
+            do_launch = True
+            self.launch_and_login(tpls)
+            self.verify_is_july_first()
+            return resume_idx
+
+        idx = 1
+        while idx <= len(players):
+            if not _is_game_running():
+                idx = _recover_from_crash(idx)
+                continue
+
+            player = players[idx - 1]
             logger.info("=== [%d/%d] Creating %s (%s) ===", idx, len(players), player.display_name, player.main_position)
             try:
                 # When launch_game is False (or --skip-launch), player #1 begins directly on the League Edit page
@@ -1483,15 +1521,40 @@ class FHMPlayerCreatorBot:
                 self.fill_create_player_form(player, anchor)
                 if player.has_post_creation_edits:
                     self.apply_post_creation_edits(player, tpls)
-                succeeded += 1
+                succeeded_indices.add(idx)
+                failed_indices.discard(idx)
+                unsaved_since_checkpoint += 1
+                consecutive_crashes = 0
                 logger.info("[%d/%d] SUCCESS: %s", idx, len(players), player.display_name)
+
+                # Periodic checkpoint save every N players
+                if (
+                    self.save_every_n_players > 0
+                    and unsaved_since_checkpoint >= self.save_every_n_players
+                    and idx < len(players)
+                ):
+                    logger.info(
+                        "Checkpoint save triggered after player #%d/%d (every %d players).",
+                        idx,
+                        len(players),
+                        self.save_every_n_players,
+                    )
+                    self.save_game()
+                    last_saved_idx = idx
+                    unsaved_since_checkpoint = 0
+
+                idx += 1
             except pyautogui.FailSafeException:
                 logger.error("PyAutoGUI FailSafe triggered (mouse moved to top-left corner). Aborting run.")
-                failed += len(players) - idx + 1
+                for rem in range(idx, len(players) + 1):
+                    failed_indices.add(rem)
                 break
             except Exception as exc:
-                failed += 1
                 logger.exception("[%d/%d] FAILED for %s: %s", idx, len(players), player.display_name, exc)
+                if not _is_game_running():
+                    idx = _recover_from_crash(idx)
+                    continue
+                failed_indices.add(idx)
                 # Attempt to dismiss any open modal so next player can proceed
                 try:
                     pyautogui.press("escape")
@@ -1499,8 +1562,11 @@ class FHMPlayerCreatorBot:
                     self.dismiss_unexpected_modal(timeout=1.0)
                 except Exception:
                     pass
+                idx += 1
 
-        if self.auto_save and succeeded > 0:
+        succeeded = len(succeeded_indices)
+        failed = len(failed_indices)
+        if self.auto_save and succeeded > 0 and unsaved_since_checkpoint > 0:
             self.save_game()
         if self.close_game:
             self.exit_game()

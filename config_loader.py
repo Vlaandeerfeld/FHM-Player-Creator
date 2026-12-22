@@ -30,6 +30,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "fhm_save_root": "",
     "players_csv": "players.csv",
     "auto_save_on_finish": True,
+    "save_every_n_players": 25,
     "close_game_on_finish": False,
     "action_delay_sec": 0.35,
     "step_delay_sec": 1.5,
