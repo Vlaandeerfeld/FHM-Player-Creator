@@ -282,6 +282,7 @@ def generate_random_players(
     second_nat_chance: float = 0.10,
     current_team: str = "",
     contracted_to: str = "",
+    team_pool: Optional[List[str]] = None,
     seed: Optional[int] = None,
 ) -> List[Dict[str, str]]:
     """Generate exact counts of random F, D, and G player CSV row dicts."""
@@ -304,23 +305,35 @@ def generate_random_players(
     positions.extend(["Goalie"] * num_g)
     rng.shuffle(positions)
 
-    return [
-        _build_player_row(
-            pos=pos,
-            nation_weights=nation_weights,
-            templates_by_pos=templates_by_pos,
-            min_year=min_year,
-            max_year=max_year,
-            ca_steps=ca_steps,
-            pa_steps=pa_steps,
-            use_fhm_random_name=use_fhm_random_name,
-            second_nat_chance=second_nat_chance,
-            rng=rng,
-            current_team=current_team.strip(),
-            contracted_to=contracted_to.strip(),
+    ct_spec = current_team.strip()
+    co_spec = contracted_to.strip()
+    rows: List[Dict[str, str]] = []
+    for pos in positions:
+        chosen_ct = ct_spec
+        chosen_co = co_spec
+        if ct_spec.upper() == "RANDOM" and team_pool:
+            chosen_ct = rng.choice(team_pool)
+            if co_spec.upper() == "RANDOM":
+                chosen_co = chosen_ct
+        elif co_spec.upper() == "RANDOM" and team_pool:
+            chosen_co = rng.choice(team_pool)
+        rows.append(
+            _build_player_row(
+                pos=pos,
+                nation_weights=nation_weights,
+                templates_by_pos=templates_by_pos,
+                min_year=min_year,
+                max_year=max_year,
+                ca_steps=ca_steps,
+                pa_steps=pa_steps,
+                use_fhm_random_name=use_fhm_random_name,
+                second_nat_chance=second_nat_chance,
+                rng=rng,
+                current_team=chosen_ct,
+                contracted_to=chosen_co,
+            )
         )
-        for pos in positions
-    ]
+    return rows
 
 
 def write_players_csv(rows: List[Dict[str, str]], output_path: str, append: bool = False) -> int:
@@ -398,6 +411,7 @@ def interactive_randomize(
     primary_nation: Optional[Dict[str, Any]] = None,
     nations_file_order: Optional[List[Dict[str, Any]]] = None,
     majority_pct: float = 70.0,
+    league_teams: Optional[List[str]] = None,
 ) -> int:
     """Guided interactive prompt for generating a randomized `players.csv`."""
     print("\n" + "=" * 64)
@@ -448,10 +462,23 @@ def interactive_randomize(
     min_pa = _prompt_float("Minimum Potential", max(2.5, min_ca))
     max_pa = _prompt_float("Maximum Potential", max(5.0, min_pa))
 
-    print("\nOptional Team Assignment (format: 'Region > League > Team' or 'Free Agent'; leave blank to skip):")
+    print("\nOptional Team Assignment (format: 'Region > League > Team', 'Free Agent', 'RANDOM', or blank to skip):")
+    if league_teams:
+        print("  Detected league teams:")
+        for idx, tspec in enumerate(league_teams, start=1):
+            print(f"    {idx}) {tspec}")
+        print("    RANDOM) Assign each player to a random team in this league")
     current_team = input("Current Team [skip]: ").strip()
+    if league_teams and current_team.isdigit():
+        t_idx = int(current_team) - 1
+        if 0 <= t_idx < len(league_teams):
+            current_team = league_teams[t_idx]
     default_contract_hint = current_team if current_team else "skip"
     contracted_raw = input(f"Contracted To [{default_contract_hint}]: ").strip()
+    if league_teams and contracted_raw.isdigit():
+        t_idx = int(contracted_raw) - 1
+        if 0 <= t_idx < len(league_teams):
+            contracted_raw = league_teams[t_idx]
     contracted_to = contracted_raw if contracted_raw else current_team
 
     out_raw = input(f"Output CSV path [{default_csv_path}]: ").strip()
@@ -475,6 +502,7 @@ def interactive_randomize(
         use_fhm_random_name=use_fhm_random,
         current_team=current_team,
         contracted_to=contracted_to,
+        team_pool=league_teams,
     )
     total_rows = write_players_csv(rows, out_path, append=append)
 

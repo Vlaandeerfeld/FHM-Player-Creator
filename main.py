@@ -38,6 +38,7 @@ from fhm_dat_reader import (
     load_templates,
     parse_nations_file_order,
     read_league_primary_nation,
+    read_league_teams,
     read_world_date,
     resolve_fhm_save_dir,
 )
@@ -140,6 +141,11 @@ def run_startup_wizard(
             except Exception:
                 nations_file_order = None
 
+        league_teams = read_league_teams(
+            save_dir,
+            str(cfg.get("league_abbr") or ""),
+            str(cfg.get("league_full_name") or ""),
+        )
         while True:
             interactive_randomize(
                 default_csv_path=csv_path,
@@ -150,6 +156,7 @@ def run_startup_wizard(
                 primary_nation=primary_nation,
                 nations_file_order=nations_file_order,
                 majority_pct=majority_pct,
+                league_teams=league_teams,
             )
             print("\nBatch finished! What would you like to do next?")
             print("  1) Create another batch of players")
@@ -190,6 +197,8 @@ def main(argv=None) -> int:
     parser.add_argument("--min-potential", type=float, default=2.5, help="Minimum potential (0.5-5.0)")
     parser.add_argument("--max-potential", type=float, default=5.0, help="Maximum potential (0.5-5.0)")
     parser.add_argument("--append", action="store_true", help="Append generated players instead of overwriting CSV")
+    parser.add_argument("--team", default="", help="Team spec ('Region > League > Team', 'Free Agent', or 'RANDOM')")
+    parser.add_argument("--contracted-to", default="", help="Contracted-to team spec (defaults to --team when set)")
     parser.add_argument("--generated-names", action="store_true", help="Populate first/last names instead of FHM random toggle")
     parser.add_argument("--seed", type=int, default=None, help="Optional RNG seed for reproducible --randomize")
     parser.add_argument("--no-wizard", action="store_true", help="Skip the interactive benchmark/CSV startup wizard")
@@ -289,6 +298,14 @@ def main(argv=None) -> int:
         if primary_nation:
             logging.info("Detected league primary nation: %s", primary_nation["name"])
 
+        league_teams = read_league_teams(
+            save_dir,
+            str(cfg.get("league_abbr") or ""),
+            str(cfg.get("league_full_name") or ""),
+        )
+        if league_teams:
+            logging.info("Detected %d team(s) in league '%s'.", len(league_teams), cfg.get("league_abbr"))
+
         cli_counts_given = any(v is not None for v in (args.forwards, args.defensemen, args.goalies))
         if not cli_counts_given:
             code = interactive_randomize(
@@ -300,6 +317,7 @@ def main(argv=None) -> int:
                 primary_nation=primary_nation,
                 nations_file_order=nations_file_order,
                 majority_pct=args.majority_pct,
+                league_teams=league_teams,
             )
             return _finish(code)
         try:
@@ -313,6 +331,8 @@ def main(argv=None) -> int:
                 nations_file_order=nations_file_order,
                 majority_pct=args.majority_pct,
             )
+            team_arg = (args.team or "").strip()
+            contracted_arg = (args.contracted_to or "").strip() or team_arg
             rows = generate_random_players(
                 num_f=nf,
                 num_d=nd,
@@ -326,6 +346,9 @@ def main(argv=None) -> int:
                 min_potential=args.min_potential,
                 max_potential=args.max_potential,
                 use_fhm_random_name=not args.generated_names,
+                current_team=team_arg,
+                contracted_to=contracted_arg,
+                team_pool=league_teams,
                 seed=args.seed,
             )
             total_rows = write_players_csv(rows, csv_path, append=args.append)

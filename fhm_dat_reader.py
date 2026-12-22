@@ -437,3 +437,142 @@ def read_league_primary_nation(
                 if 0 <= nation_idx < len(nations_order):
                     return dict(nations_order[nation_idx])
     return None
+
+
+def parse_teams_dat(save_dir: str) -> List[Dict[str, Any]]:
+    """
+    Strictly read-only parser for `<save_dir>/teams.dat`.
+    Returns a list of dicts: `{"team_id", "league_id", "abbr", "city", "nickname", "full_name"}`.
+    """
+    teams_path = os.path.join(save_dir, "teams.dat")
+    if not os.path.isfile(teams_path):
+        return []
+    with open(teams_path, "rb") as f:
+        data = f.read()
+    if len(data) < 8:
+        return []
+    _ver, count = struct.unpack_from(">II", data, 0)
+    results: List[Dict[str, Any]] = []
+    pos = 8
+    for expected_tid in range(count):
+        needle = struct.pack(">ii", expected_tid, 0)
+        search_pos = pos
+        while True:
+            idx = data.find(needle, search_pos)
+            if idx < 0 or idx + 20 > len(data):
+                break
+            s1, p1 = _read_qstring(data, idx + 8)
+            s2, p2 = _read_qstring(data, p1) if s1 else (None, p1)
+            if (
+                s1
+                and s2
+                and 2 <= len(s1) <= 6
+                and 2 <= len(s2) <= 6
+                and p2 + 1 < len(data)
+                and data[p2] in (0, 1)
+            ):
+                city, p3 = _read_qstring(data, p2 + 1)
+                nick, p4 = _read_qstring(data, p3) if city else (None, p3)
+                if city and nick is not None and 1 <= len(city) <= 60 and len(nick) <= 60:
+                    p = p4
+                    for _ in range(3):
+                        _, p = _read_qstring(data, p)
+                    if p < len(data):
+                        lid = data[p]
+                        full_name = f"{city.strip()} {nick.strip()}".strip()
+                        results.append(
+                            {
+                                "team_id": expected_tid,
+                                "league_id": lid,
+                                "abbr": s1.strip(),
+                                "city": city.strip(),
+                                "nickname": nick.strip(),
+                                "full_name": full_name,
+                            }
+                        )
+                        pos = p + 1
+                        break
+            search_pos = idx + 1
+    return results
+
+
+def read_league_teams(
+    save_dir: Optional[str],
+    league_abbr: str,
+    league_full_name: str = "",
+) -> List[str]:
+    """
+    Resolve all teams in the target league as full cascading dropdown specs:
+    `["Region > League > Team", ...]` (e.g. `"Cuba > Cuban Hockey Enterprise > Havana Habaneros"`).
+    """
+    if not save_dir:
+        return []
+    leagues_path = os.path.join(save_dir, "leagues.dat")
+    if not os.path.isfile(leagues_path):
+        return []
+    try:
+        nations_order = parse_nations_file_order(save_dir)
+        teams = parse_teams_dat(save_dir)
+        with open(leagues_path, "rb") as f:
+            ld = f.read()
+    except Exception as exc:
+        logger.debug("Could not read leagues.dat/teams.dat: %s", exc)
+        return []
+
+    probes = [p.strip() for p in (league_full_name, league_abbr) if p and p.strip()]
+    abbr_target = (league_abbr or "").strip().upper()
+    name_target = (league_full_name or "").strip().lower()
+
+    league_id: Optional[int] = None
+    resolved_league_name = (league_full_name or "").strip()
+    region_name = ""
+
+    for probe in probes:
+        needle = probe.encode("utf-16be")
+        start = 0
+        while True:
+            pos = ld.find(needle, start)
+            if pos == -1:
+                break
+            start = pos + 2
+            cand_starts = [pos - 4]
+            for back in range(10, 140, 2):
+                if pos - back >= 4:
+                    s0, p1 = _read_qstring(ld, pos - back)
+                    if s0 and p1 == pos - 4:
+                        cand_starts.append(pos - back)
+                        break
+            for q0_pos in cand_starts:
+                if q0_pos < 8:
+                    continue
+                s0, p1 = _read_qstring(ld, q0_pos)
+                if not s0:
+                    continue
+                s1, p2 = _read_qstring(ld, p1)
+                if not s1:
+                    continue
+                if abbr_target and s1.strip().upper() != abbr_target and (not name_target or s0.strip().lower() != name_target):
+                    continue
+                s2, p3 = _read_qstring(ld, p2)
+                s3, p4 = _read_qstring(ld, p3)
+                if s2 is None or s3 is None or p4 + 166 > len(ld):
+                    continue
+                nation_idx = struct.unpack_from(">H", ld, p4 + 164)[0]
+                if 0 <= nation_idx < len(nations_order):
+                    league_id = struct.unpack_from(">I", ld, q0_pos - 7)[0]
+                    resolved_league_name = s0.strip()
+                    region_name = nations_order[nation_idx]["name"]
+                    break
+            if league_id is not None:
+                break
+        if league_id is not None:
+            break
+
+    if league_id is None or not region_name or not resolved_league_name:
+        return []
+
+    return [
+        f"{region_name} > {resolved_league_name} > {t['full_name']}"
+        for t in teams
+        if t["league_id"] == league_id
+    ]
