@@ -1237,55 +1237,64 @@ class FHMPlayerCreatorBot:
     # ------------------------------------------------------------------
     # Optional Post-Creation Player Edit (BIO / CONTRACT)
     # ------------------------------------------------------------------
-    def _select_cascading_team(self, dd_xy: Tuple[int, int], spec: str) -> bool:
+    def _select_cascading_team(self, dd_xy: Tuple[int, int], spec: str, max_attempts: int = 2) -> bool:
         """
         Handle FHM's cascading team dropdown:
           - `'Free Agent'`
           - `'Nation > League > Team'`
+        Retries once on miss after closing the dropdown via neutral whitespace click.
         """
-        pyautogui.click(*dd_xy)
-        self._sleep_click(0.45, min_sec=0.45)
         parts = [p.strip() for p in spec.split(">") if p.strip()]
-        if len(parts) == 1 and parts[0].lower() == "free agent":
-            hit = ocr_cv.find_text_on_screen(["Free Agent"], region=(900, 660, 400, 120), threshold=78.0, scale=2.0)
-            if hit:
-                pyautogui.click(*hit)
-                self._sleep_click(0.35, min_sec=0.3)
-                return True
-            logger.warning("Could not find 'Free Agent' in dropdown at %s", dd_xy)
-            pyautogui.press("escape")
-            return False
-
-        if len(parts) != 3:
+        is_fa = len(parts) == 1 and parts[0].lower() == "free agent"
+        if not is_fa and len(parts) != 3:
             logger.warning("Expected 'Free Agent' or 'Nation > League > Team', got '%s'", spec)
-            pyautogui.press("escape")
             return False
 
-        nation, league, team = parts
-        n_hit = ocr_cv.find_text_on_screen([nation], region=(880, 640, 420, 400), threshold=74.0, scale=2.0)
-        if not n_hit:
-            logger.warning("Could not find region '%s' in team dropdown.", nation)
-            pyautogui.click(640, 220)
-            return False
-        pyautogui.click(*n_hit)
-        self._sleep_click(0.45, min_sec=0.45)
+        for attempt in range(1, max_attempts + 1):
+            pyautogui.click(*dd_xy)
+            self._sleep_click(0.45, min_sec=0.45)
 
-        l_hit = ocr_cv.find_text_on_screen([league], region=(1100, 580, 520, 470), threshold=74.0, scale=2.0)
-        if not l_hit:
-            logger.warning("Could not find league '%s' in cascading team dropdown.", league)
-            pyautogui.click(640, 220)
-            return False
-        pyautogui.click(*l_hit)
-        self._sleep_click(0.45, min_sec=0.45)
+            if is_fa:
+                hit = ocr_cv.find_text_on_screen(["Free Agent"], region=(900, 660, 400, 120), threshold=78.0, scale=2.0)
+                if hit:
+                    pyautogui.click(*hit)
+                    self._sleep_click(0.35, min_sec=0.3)
+                    return True
+                logger.warning("Could not find 'Free Agent' in dropdown at %s (attempt %d/%d).", dd_xy, attempt, max_attempts)
+                pyautogui.click(640, 220)
+                self._sleep_click(0.3, min_sec=0.3)
+                continue
 
-        t_hit = ocr_cv.find_text_on_screen([team], region=(1350, 480, 560, 580), threshold=74.0, scale=2.0)
-        if not t_hit:
-            logger.warning("Could not find team '%s' in cascading team dropdown.", team)
-            pyautogui.click(640, 220)
-            return False
-        pyautogui.click(*t_hit)
-        self._sleep_click(0.35, min_sec=0.3)
-        return True
+            nation, league, team = parts
+            n_hit = ocr_cv.find_text_on_screen([nation], region=(880, 640, 420, 400), threshold=74.0, scale=2.0)
+            if not n_hit:
+                logger.warning("Could not find region '%s' in team dropdown (attempt %d/%d).", nation, attempt, max_attempts)
+                pyautogui.click(640, 220)
+                self._sleep_click(0.35, min_sec=0.35)
+                continue
+            pyautogui.click(*n_hit)
+            self._sleep_click(0.45, min_sec=0.45)
+
+            l_hit = ocr_cv.find_text_on_screen([league], region=(1100, 580, 520, 470), threshold=74.0, scale=2.0)
+            if not l_hit:
+                logger.warning("Could not find league '%s' in cascading team dropdown (attempt %d/%d).", league, attempt, max_attempts)
+                pyautogui.click(640, 220)
+                self._sleep_click(0.35, min_sec=0.35)
+                continue
+            pyautogui.click(*l_hit)
+            self._sleep_click(0.45, min_sec=0.45)
+
+            t_hit = ocr_cv.find_text_on_screen([team], region=(1350, 480, 560, 580), threshold=74.0, scale=2.0)
+            if not t_hit:
+                logger.warning("Could not find team '%s' in cascading team dropdown (attempt %d/%d).", team, attempt, max_attempts)
+                pyautogui.click(640, 220)
+                self._sleep_click(0.35, min_sec=0.35)
+                continue
+            pyautogui.click(*t_hit)
+            self._sleep_click(0.35, min_sec=0.3)
+            return True
+
+        return False
 
     def confirm_attention_popup(self, timeout: float = 5.0) -> bool:
         """
@@ -1315,7 +1324,7 @@ class FHMPlayerCreatorBot:
 
         edit_tab = ocr_cv.find_text_on_screen(["EDIT"], region=(960, 165, 220, 42), threshold=80.0, exact_token=True)
         pyautogui.click(*(edit_tab or PLAYER_EDIT_TAB))
-        self._sleep_transition(1.0)
+        self._sleep_transition(1.0, min_sec=0.8)
 
         if player.current_team:
             self._select_cascading_team(PLAYER_CURRENT_TEAM_DD, player.current_team)
