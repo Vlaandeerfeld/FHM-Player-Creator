@@ -1,5 +1,7 @@
 # FHM 11 Standalone Player Creator
 
+> **Disclaimer:** This project was created with the assistance of AI.
+
 An offline, standalone Windows automation tool for bulk-creating custom players in **Franchise Hockey Manager 11 (FHM 11)** from a CSV file, with built-in OCR verification, a July 1st safety guard, a randomized CSV generator, and an automated timing benchmark.
 
 ## Features

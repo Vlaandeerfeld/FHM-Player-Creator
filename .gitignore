@@ -16,8 +16,9 @@ config.json
 logs/
 .env
 
-# OS / Editor
+# OS / Editor / Agent Notes
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+AGENTS.md
