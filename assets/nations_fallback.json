@@ -1,0 +1,1466 @@
+[
+  {
+    "id": 1,
+    "name": "Afghanistan",
+    "abbr": "AFG",
+    "ethnicity": "Afghan"
+  },
+  {
+    "id": 2,
+    "name": "Albania",
+    "abbr": "ALB",
+    "ethnicity": "Albanian"
+  },
+  {
+    "id": 3,
+    "name": "Algeria",
+    "abbr": "ALG",
+    "ethnicity": "Algerian"
+  },
+  {
+    "id": 4,
+    "name": "American Samoa",
+    "abbr": "ASA",
+    "ethnicity": "American Samoan"
+  },
+  {
+    "id": 5,
+    "name": "Andorra",
+    "abbr": "AND",
+    "ethnicity": "Andorran"
+  },
+  {
+    "id": 6,
+    "name": "Angola",
+    "abbr": "ANG",
+    "ethnicity": "Angolan"
+  },
+  {
+    "id": 7,
+    "name": "Anguilla",
+    "abbr": "AIA",
+    "ethnicity": "Anguillan"
+  },
+  {
+    "id": 8,
+    "name": "Antigua & Barbuda",
+    "abbr": "ATG",
+    "ethnicity": "Antiguan"
+  },
+  {
+    "id": 9,
+    "name": "Argentina",
+    "abbr": "ARG",
+    "ethnicity": "Argentine"
+  },
+  {
+    "id": 10,
+    "name": "Armenia",
+    "abbr": "ARM",
+    "ethnicity": "Armenian"
+  },
+  {
+    "id": 11,
+    "name": "Aruba",
+    "abbr": "ARU",
+    "ethnicity": "Aruban"
+  },
+  {
+    "id": 12,
+    "name": "Australia",
+    "abbr": "AUS",
+    "ethnicity": "Australian"
+  },
+  {
+    "id": 13,
+    "name": "Austria",
+    "abbr": "AUT",
+    "ethnicity": "Austrian"
+  },
+  {
+    "id": 14,
+    "name": "Azerbaijan",
+    "abbr": "AZE",
+    "ethnicity": "Azeri"
+  },
+  {
+    "id": 240,
+    "name": "Azores",
+    "abbr": "AZR",
+    "ethnicity": "Azorean"
+  },
+  {
+    "id": 15,
+    "name": "Bahamas",
+    "abbr": "BAH",
+    "ethnicity": "Bahaman"
+  },
+  {
+    "id": 16,
+    "name": "Bahrain",
+    "abbr": "BHR",
+    "ethnicity": "Bahraini"
+  },
+  {
+    "id": 17,
+    "name": "Bangladesh",
+    "abbr": "BAN",
+    "ethnicity": "Bangladeshi"
+  },
+  {
+    "id": 18,
+    "name": "Barbados",
+    "abbr": "BRB",
+    "ethnicity": "Barbadian"
+  },
+  {
+    "id": 19,
+    "name": "Belarus",
+    "abbr": "BLR",
+    "ethnicity": "Belarusian"
+  },
+  {
+    "id": 20,
+    "name": "Belgium",
+    "abbr": "BEL",
+    "ethnicity": "Belgian"
+  },
+  {
+    "id": 21,
+    "name": "Belize",
+    "abbr": "BLZ",
+    "ethnicity": "Belizean"
+  },
+  {
+    "id": 23,
+    "name": "Bermuda",
+    "abbr": "BER",
+    "ethnicity": "Bermudan"
+  },
+  {
+    "id": 24,
+    "name": "Bhutan",
+    "abbr": "BHU",
+    "ethnicity": "Bhutanese"
+  },
+  {
+    "id": 25,
+    "name": "Bolivia",
+    "abbr": "BOL",
+    "ethnicity": "Bolivian"
+  },
+  {
+    "id": 26,
+    "name": "Bosnia & Herzegovina",
+    "abbr": "BIH",
+    "ethnicity": "Bosnian"
+  },
+  {
+    "id": 27,
+    "name": "Botswana",
+    "abbr": "BOT",
+    "ethnicity": "Motswana"
+  },
+  {
+    "id": 28,
+    "name": "Brazil",
+    "abbr": "BRA",
+    "ethnicity": "Brazilian"
+  },
+  {
+    "id": 29,
+    "name": "British Virgin Islands",
+    "abbr": "VGB",
+    "ethnicity": "British Virgin Islander"
+  },
+  {
+    "id": 30,
+    "name": "Brunei",
+    "abbr": "BRU",
+    "ethnicity": "Bruneian"
+  },
+  {
+    "id": 31,
+    "name": "Bulgaria",
+    "abbr": "BUL",
+    "ethnicity": "Bulgarian"
+  },
+  {
+    "id": 32,
+    "name": "Burkina Faso",
+    "abbr": "BFA",
+    "ethnicity": "Burkinabé"
+  },
+  {
+    "id": 33,
+    "name": "Burundi",
+    "abbr": "BDI",
+    "ethnicity": "Burundian"
+  },
+  {
+    "id": 22,
+    "name": "Bénin",
+    "abbr": "BEN",
+    "ethnicity": "Béninois"
+  },
+  {
+    "id": 34,
+    "name": "Cambodia",
+    "abbr": "CAM",
+    "ethnicity": "Cambodian"
+  },
+  {
+    "id": 35,
+    "name": "Cameroon",
+    "abbr": "CMR",
+    "ethnicity": "Cameroonian"
+  },
+  {
+    "id": 36,
+    "name": "Canada",
+    "abbr": "CAN",
+    "ethnicity": "Canadian"
+  },
+  {
+    "id": 37,
+    "name": "Cape Verde",
+    "abbr": "CPV",
+    "ethnicity": "Cape Verdean"
+  },
+  {
+    "id": 38,
+    "name": "Cayman Islands",
+    "abbr": "CAY",
+    "ethnicity": "Caymanian"
+  },
+  {
+    "id": 39,
+    "name": "Central African Republic",
+    "abbr": "CTA",
+    "ethnicity": "Central African"
+  },
+  {
+    "id": 40,
+    "name": "Chad",
+    "abbr": "CHA",
+    "ethnicity": "Chadian"
+  },
+  {
+    "id": 41,
+    "name": "Chile",
+    "abbr": "CHI",
+    "ethnicity": "Chilean"
+  },
+  {
+    "id": 42,
+    "name": "China",
+    "abbr": "CHN",
+    "ethnicity": "Chinese"
+  },
+  {
+    "id": 44,
+    "name": "Colombia",
+    "abbr": "COL",
+    "ethnicity": "Colombian"
+  },
+  {
+    "id": 45,
+    "name": "Comoros",
+    "abbr": "COM",
+    "ethnicity": "Comoran"
+  },
+  {
+    "id": 192,
+    "name": "Congo",
+    "abbr": "CGO",
+    "ethnicity": "Congolese"
+  },
+  {
+    "id": 46,
+    "name": "Cook Islands",
+    "abbr": "COK",
+    "ethnicity": "Cook Islander"
+  },
+  {
+    "id": 47,
+    "name": "Costa Rica",
+    "abbr": "CRC",
+    "ethnicity": "Costa Rican"
+  },
+  {
+    "id": 48,
+    "name": "Croatia",
+    "abbr": "CRO",
+    "ethnicity": "Croatian"
+  },
+  {
+    "id": 49,
+    "name": "Cuba",
+    "abbr": "CUB",
+    "ethnicity": "Cuban"
+  },
+  {
+    "id": 231,
+    "name": "Curaçao",
+    "abbr": "CUR",
+    "ethnicity": "Curaçaoan"
+  },
+  {
+    "id": 50,
+    "name": "Cyprus",
+    "abbr": "CYP",
+    "ethnicity": "Cypriot"
+  },
+  {
+    "id": 51,
+    "name": "Czech Republic",
+    "abbr": "CZE",
+    "ethnicity": "Czech"
+  },
+  {
+    "id": 53,
+    "name": "Denmark",
+    "abbr": "DEN",
+    "ethnicity": "Danish"
+  },
+  {
+    "id": 54,
+    "name": "Djibouti",
+    "abbr": "DJI",
+    "ethnicity": "Djiboutian"
+  },
+  {
+    "id": 55,
+    "name": "Dominica",
+    "abbr": "DMA",
+    "ethnicity": "Dominican (Dominica)"
+  },
+  {
+    "id": 56,
+    "name": "Dominican Republic",
+    "abbr": "DOM",
+    "ethnicity": "Dominican"
+  },
+  {
+    "id": 228,
+    "name": "DR Congo",
+    "abbr": "COD",
+    "ethnicity": "Zairean"
+  },
+  {
+    "id": 57,
+    "name": "East Timor",
+    "abbr": "TMP",
+    "ethnicity": "East Timorese"
+  },
+  {
+    "id": 58,
+    "name": "Ecuador",
+    "abbr": "ECU",
+    "ethnicity": "Ecuadoran"
+  },
+  {
+    "id": 59,
+    "name": "Egypt",
+    "abbr": "EGY",
+    "ethnicity": "Egyptian"
+  },
+  {
+    "id": 60,
+    "name": "El Salvador",
+    "abbr": "SLV",
+    "ethnicity": "Salvadoran"
+  },
+  {
+    "id": 61,
+    "name": "England",
+    "abbr": "ENG",
+    "ethnicity": "English"
+  },
+  {
+    "id": 62,
+    "name": "Equatorial Guinea",
+    "abbr": "EQG",
+    "ethnicity": "Equatoguinean"
+  },
+  {
+    "id": 63,
+    "name": "Eritrea",
+    "abbr": "ERI",
+    "ethnicity": "Eritrean"
+  },
+  {
+    "id": 64,
+    "name": "Estonia",
+    "abbr": "EST",
+    "ethnicity": "Estonian"
+  },
+  {
+    "id": 184,
+    "name": "Eswatini",
+    "abbr": "ESW",
+    "ethnicity": "Swazi"
+  },
+  {
+    "id": 65,
+    "name": "Ethiopia",
+    "abbr": "ETH",
+    "ethnicity": "Ethiopian"
+  },
+  {
+    "id": 242,
+    "name": "Falkland Islands",
+    "abbr": "FLK",
+    "ethnicity": "Falkland Islander"
+  },
+  {
+    "id": 67,
+    "name": "Faroe Islands",
+    "abbr": "FRO",
+    "ethnicity": "Faroese"
+  },
+  {
+    "id": 68,
+    "name": "Fiji",
+    "abbr": "FIJ",
+    "ethnicity": "Fijian"
+  },
+  {
+    "id": 69,
+    "name": "Finland",
+    "abbr": "FIN",
+    "ethnicity": "Finnish"
+  },
+  {
+    "id": 70,
+    "name": "France",
+    "abbr": "FRA",
+    "ethnicity": "French"
+  },
+  {
+    "id": 71,
+    "name": "French Guiana",
+    "abbr": "GUF",
+    "ethnicity": "French Guianese"
+  },
+  {
+    "id": 72,
+    "name": "Gabon",
+    "abbr": "GAB",
+    "ethnicity": "Gabonese"
+  },
+  {
+    "id": 193,
+    "name": "Gambia",
+    "abbr": "GAM",
+    "ethnicity": "Gambian"
+  },
+  {
+    "id": 73,
+    "name": "Georgia",
+    "abbr": "GEO",
+    "ethnicity": "Georgian"
+  },
+  {
+    "id": 74,
+    "name": "Germany",
+    "abbr": "GER",
+    "ethnicity": "German"
+  },
+  {
+    "id": 75,
+    "name": "Ghana",
+    "abbr": "GHA",
+    "ethnicity": "Ghanaian"
+  },
+  {
+    "id": 234,
+    "name": "Gibraltar",
+    "abbr": "GBR",
+    "ethnicity": "Gibraltarian"
+  },
+  {
+    "id": 76,
+    "name": "Greece",
+    "abbr": "GRE",
+    "ethnicity": "Greek"
+  },
+  {
+    "id": 250,
+    "name": "Greenland",
+    "abbr": "GRL",
+    "ethnicity": "Greenlander"
+  },
+  {
+    "id": 77,
+    "name": "Grenada",
+    "abbr": "GRN",
+    "ethnicity": "Grenadan"
+  },
+  {
+    "id": 78,
+    "name": "Guadeloupe",
+    "abbr": "GLP",
+    "ethnicity": "Guadeloupian"
+  },
+  {
+    "id": 79,
+    "name": "Guam",
+    "abbr": "GUM",
+    "ethnicity": "Guamanian"
+  },
+  {
+    "id": 80,
+    "name": "Guatemala",
+    "abbr": "GUA",
+    "ethnicity": "Guatemalan"
+  },
+  {
+    "id": 245,
+    "name": "Guernsey",
+    "abbr": "GSY",
+    "ethnicity": "Channel Islander (Guernsey)"
+  },
+  {
+    "id": 81,
+    "name": "Guinea",
+    "abbr": "GUI",
+    "ethnicity": "Guinean"
+  },
+  {
+    "id": 82,
+    "name": "Guinea-Bissau",
+    "abbr": "GNB",
+    "ethnicity": "Bissau-Guinean"
+  },
+  {
+    "id": 83,
+    "name": "Guyana",
+    "abbr": "GUY",
+    "ethnicity": "Guyanese"
+  },
+  {
+    "id": 84,
+    "name": "Haiti",
+    "abbr": "HAI",
+    "ethnicity": "Haitian"
+  },
+  {
+    "id": 86,
+    "name": "Honduras",
+    "abbr": "HON",
+    "ethnicity": "Honduran"
+  },
+  {
+    "id": 237,
+    "name": "Hong Kong",
+    "abbr": "HKG",
+    "ethnicity": "Hongkonger"
+  },
+  {
+    "id": 88,
+    "name": "Hungary",
+    "abbr": "HUN",
+    "ethnicity": "Hungarian"
+  },
+  {
+    "id": 89,
+    "name": "Iceland",
+    "abbr": "ISL",
+    "ethnicity": "Icelandic"
+  },
+  {
+    "id": 90,
+    "name": "India",
+    "abbr": "IND",
+    "ethnicity": "Indian"
+  },
+  {
+    "id": 91,
+    "name": "Indonesia",
+    "abbr": "IDN",
+    "ethnicity": "Indonesian"
+  },
+  {
+    "id": 92,
+    "name": "Iran",
+    "abbr": "IRN",
+    "ethnicity": "Iranian"
+  },
+  {
+    "id": 93,
+    "name": "Iraq",
+    "abbr": "IRQ",
+    "ethnicity": "Iraqi"
+  },
+  {
+    "id": 153,
+    "name": "Ireland",
+    "abbr": "IRL",
+    "ethnicity": "Irish"
+  },
+  {
+    "id": 247,
+    "name": "Isle of Man",
+    "abbr": "IOM",
+    "ethnicity": "Manx"
+  },
+  {
+    "id": 94,
+    "name": "Israel",
+    "abbr": "ISR",
+    "ethnicity": "Israeli"
+  },
+  {
+    "id": 95,
+    "name": "Italy",
+    "abbr": "ITA",
+    "ethnicity": "Italian"
+  },
+  {
+    "id": 96,
+    "name": "Ivory Coast",
+    "abbr": "CIV",
+    "ethnicity": "Ivorian"
+  },
+  {
+    "id": 97,
+    "name": "Jamaica",
+    "abbr": "JAM",
+    "ethnicity": "Jamaican"
+  },
+  {
+    "id": 98,
+    "name": "Japan",
+    "abbr": "JPN",
+    "ethnicity": "Japanese"
+  },
+  {
+    "id": 246,
+    "name": "Jersey",
+    "abbr": "JSY",
+    "ethnicity": "Channel Islander (Jersey)"
+  },
+  {
+    "id": 99,
+    "name": "Jordan",
+    "abbr": "JOR",
+    "ethnicity": "Jordanian"
+  },
+  {
+    "id": 100,
+    "name": "Kazakhstan",
+    "abbr": "KAZ",
+    "ethnicity": "Kazakh"
+  },
+  {
+    "id": 101,
+    "name": "Kenya",
+    "abbr": "KEN",
+    "ethnicity": "Kenyan"
+  },
+  {
+    "id": 217,
+    "name": "Kiribati",
+    "abbr": "KIR",
+    "ethnicity": "I-Kiribati"
+  },
+  {
+    "id": 230,
+    "name": "Kosovo",
+    "abbr": "KSV",
+    "ethnicity": "Kosovar"
+  },
+  {
+    "id": 102,
+    "name": "Kuwait",
+    "abbr": "KUW",
+    "ethnicity": "Kuwaiti"
+  },
+  {
+    "id": 103,
+    "name": "Kyrgyzstan",
+    "abbr": "KGZ",
+    "ethnicity": "Kyrgyz"
+  },
+  {
+    "id": 104,
+    "name": "Laos",
+    "abbr": "LAO",
+    "ethnicity": "Lao"
+  },
+  {
+    "id": 105,
+    "name": "Latvia",
+    "abbr": "LVA",
+    "ethnicity": "Latvian"
+  },
+  {
+    "id": 106,
+    "name": "Lebanon",
+    "abbr": "LIB",
+    "ethnicity": "Lebanese"
+  },
+  {
+    "id": 107,
+    "name": "Lesotho",
+    "abbr": "LES",
+    "ethnicity": "Mosotho"
+  },
+  {
+    "id": 108,
+    "name": "Liberia",
+    "abbr": "LBR",
+    "ethnicity": "Liberian"
+  },
+  {
+    "id": 109,
+    "name": "Libya",
+    "abbr": "LBY",
+    "ethnicity": "Libyan"
+  },
+  {
+    "id": 110,
+    "name": "Liechtenstein",
+    "abbr": "LIE",
+    "ethnicity": "Liechtensteiner"
+  },
+  {
+    "id": 111,
+    "name": "Lithuania",
+    "abbr": "LTU",
+    "ethnicity": "Lithuanian"
+  },
+  {
+    "id": 112,
+    "name": "Luxembourg",
+    "abbr": "LUX",
+    "ethnicity": "Luxembourger"
+  },
+  {
+    "id": 238,
+    "name": "Macau",
+    "abbr": "MCU",
+    "ethnicity": "Macanese"
+  },
+  {
+    "id": 114,
+    "name": "Madagascar",
+    "abbr": "MAD",
+    "ethnicity": "Malagasy"
+  },
+  {
+    "id": 241,
+    "name": "Madeira",
+    "abbr": "MDR",
+    "ethnicity": "Madeiran"
+  },
+  {
+    "id": 115,
+    "name": "Malawi",
+    "abbr": "MWI",
+    "ethnicity": "Malawian"
+  },
+  {
+    "id": 116,
+    "name": "Malaysia",
+    "abbr": "MAS",
+    "ethnicity": "Malaysian"
+  },
+  {
+    "id": 117,
+    "name": "Maldives",
+    "abbr": "MDV",
+    "ethnicity": "Maldivian"
+  },
+  {
+    "id": 118,
+    "name": "Mali",
+    "abbr": "MLI",
+    "ethnicity": "Malian"
+  },
+  {
+    "id": 119,
+    "name": "Malta",
+    "abbr": "MLT",
+    "ethnicity": "Maltese"
+  },
+  {
+    "id": 220,
+    "name": "Marshall Islands",
+    "abbr": "MIS",
+    "ethnicity": "Marshallean"
+  },
+  {
+    "id": 120,
+    "name": "Martinique",
+    "abbr": "MTQ",
+    "ethnicity": "Martiniquais"
+  },
+  {
+    "id": 121,
+    "name": "Mauritania",
+    "abbr": "MTN",
+    "ethnicity": "Mauritanian"
+  },
+  {
+    "id": 122,
+    "name": "Mauritius",
+    "abbr": "MRI",
+    "ethnicity": "Mauritian"
+  },
+  {
+    "id": 123,
+    "name": "Mayotte",
+    "abbr": "MAY",
+    "ethnicity": "Mahorais"
+  },
+  {
+    "id": 124,
+    "name": "Mexico",
+    "abbr": "MEX",
+    "ethnicity": "Mexican"
+  },
+  {
+    "id": 222,
+    "name": "Micronesia",
+    "abbr": "MIC",
+    "ethnicity": "Micronesian"
+  },
+  {
+    "id": 125,
+    "name": "Moldova",
+    "abbr": "MDA",
+    "ethnicity": "Moldovan"
+  },
+  {
+    "id": 223,
+    "name": "Monaco",
+    "abbr": "MSR",
+    "ethnicity": "Monégasque"
+  },
+  {
+    "id": 126,
+    "name": "Mongolia",
+    "abbr": "MGL",
+    "ethnicity": "Mongolian"
+  },
+  {
+    "id": 227,
+    "name": "Montenegro",
+    "abbr": "MON",
+    "ethnicity": "Montenegrin"
+  },
+  {
+    "id": 235,
+    "name": "Montserrat",
+    "abbr": "MST",
+    "ethnicity": "Montserratian"
+  },
+  {
+    "id": 128,
+    "name": "Morocco",
+    "abbr": "MAR",
+    "ethnicity": "Moroccan"
+  },
+  {
+    "id": 129,
+    "name": "Mozambique",
+    "abbr": "MOZ",
+    "ethnicity": "Mozambican"
+  },
+  {
+    "id": 130,
+    "name": "Myanmar",
+    "abbr": "MYA",
+    "ethnicity": "Burman"
+  },
+  {
+    "id": 131,
+    "name": "Namibia",
+    "abbr": "NAM",
+    "ethnicity": "Namibian"
+  },
+  {
+    "id": 226,
+    "name": "Nauru",
+    "abbr": "NAU",
+    "ethnicity": "Nauruan"
+  },
+  {
+    "id": 132,
+    "name": "Nepal",
+    "abbr": "NEP",
+    "ethnicity": "Nepali"
+  },
+  {
+    "id": 133,
+    "name": "Netherlands Antilles",
+    "abbr": "ANT",
+    "ethnicity": "Dutch Antillean"
+  },
+  {
+    "id": 134,
+    "name": "New Caledonia",
+    "abbr": "NCL",
+    "ethnicity": "New Caledonian"
+  },
+  {
+    "id": 135,
+    "name": "New Zealand",
+    "abbr": "NZL",
+    "ethnicity": "New Zealander"
+  },
+  {
+    "id": 136,
+    "name": "Nicaragua",
+    "abbr": "NCA",
+    "ethnicity": "Nicaraguan"
+  },
+  {
+    "id": 137,
+    "name": "Niger",
+    "abbr": "NIG",
+    "ethnicity": "Nigerien"
+  },
+  {
+    "id": 138,
+    "name": "Nigeria",
+    "abbr": "NGA",
+    "ethnicity": "Nigerian"
+  },
+  {
+    "id": 251,
+    "name": "Niue",
+    "abbr": "NIU",
+    "ethnicity": "Niuean"
+  },
+  {
+    "id": 139,
+    "name": "North Korea",
+    "abbr": "PRK",
+    "ethnicity": "North Korean"
+  },
+  {
+    "id": 66,
+    "name": "North Macedonia",
+    "abbr": "MKD",
+    "ethnicity": "Macedonian"
+  },
+  {
+    "id": 140,
+    "name": "Northern Ireland",
+    "abbr": "NIR",
+    "ethnicity": "Northern Irish"
+  },
+  {
+    "id": 229,
+    "name": "Northern Marianas",
+    "abbr": "NMI",
+    "ethnicity": "Northern Marianan"
+  },
+  {
+    "id": 141,
+    "name": "Norway",
+    "abbr": "NOR",
+    "ethnicity": "Norwegian"
+  },
+  {
+    "id": 142,
+    "name": "Oman",
+    "abbr": "OMA",
+    "ethnicity": "Omani"
+  },
+  {
+    "id": 143,
+    "name": "Pakistan",
+    "abbr": "PAK",
+    "ethnicity": "Pakistani"
+  },
+  {
+    "id": 219,
+    "name": "Palau",
+    "abbr": "PAU",
+    "ethnicity": "Palauan"
+  },
+  {
+    "id": 144,
+    "name": "Palestine",
+    "abbr": "PAL",
+    "ethnicity": "Palestinian"
+  },
+  {
+    "id": 145,
+    "name": "Panama",
+    "abbr": "PAN",
+    "ethnicity": "Panamanian"
+  },
+  {
+    "id": 146,
+    "name": "Papua New Guinea",
+    "abbr": "PNG",
+    "ethnicity": "Papuan"
+  },
+  {
+    "id": 147,
+    "name": "Paraguay",
+    "abbr": "PAR",
+    "ethnicity": "Paraguayan"
+  },
+  {
+    "id": 148,
+    "name": "Peru",
+    "abbr": "PER",
+    "ethnicity": "Peruvian"
+  },
+  {
+    "id": 194,
+    "name": "Philippines",
+    "abbr": "PHI",
+    "ethnicity": "Filipino"
+  },
+  {
+    "id": 149,
+    "name": "Poland",
+    "abbr": "POL",
+    "ethnicity": "Polish"
+  },
+  {
+    "id": 150,
+    "name": "Portugal",
+    "abbr": "POR",
+    "ethnicity": "Portuguese"
+  },
+  {
+    "id": 151,
+    "name": "Puerto Rico",
+    "abbr": "PUR",
+    "ethnicity": "Puerto Rican"
+  },
+  {
+    "id": 152,
+    "name": "Qatar",
+    "abbr": "QAT",
+    "ethnicity": "Qatari"
+  },
+  {
+    "id": 239,
+    "name": "Rapa Nui",
+    "abbr": "RPN",
+    "ethnicity": "Easter Islander"
+  },
+  {
+    "id": 155,
+    "name": "Romania",
+    "abbr": "ROM",
+    "ethnicity": "Romanian"
+  },
+  {
+    "id": 156,
+    "name": "Russia",
+    "abbr": "RUS",
+    "ethnicity": "Russian"
+  },
+  {
+    "id": 157,
+    "name": "Rwanda",
+    "abbr": "RWA",
+    "ethnicity": "Rwandan"
+  },
+  {
+    "id": 154,
+    "name": "Réunion",
+    "abbr": "REU",
+    "ethnicity": "Réunionnais"
+  },
+  {
+    "id": 243,
+    "name": "Saint-Barthélemy",
+    "abbr": "STB",
+    "ethnicity": "Saint-Barthais"
+  },
+  {
+    "id": 244,
+    "name": "Saint-Martin",
+    "abbr": "STM",
+    "ethnicity": "Saint-Martinnais"
+  },
+  {
+    "id": 160,
+    "name": "Saint-Pierre & Miquelon",
+    "abbr": "SPM",
+    "ethnicity": "Saint-Pierrais"
+  },
+  {
+    "id": 161,
+    "name": "Samoa",
+    "abbr": "SAM",
+    "ethnicity": "Samoan"
+  },
+  {
+    "id": 162,
+    "name": "San Marino",
+    "abbr": "SMR",
+    "ethnicity": "Sammarinese"
+  },
+  {
+    "id": 163,
+    "name": "Saudi Arabia",
+    "abbr": "KSA",
+    "ethnicity": "Saudi"
+  },
+  {
+    "id": 164,
+    "name": "Scotland",
+    "abbr": "SCO",
+    "ethnicity": "Scottish"
+  },
+  {
+    "id": 165,
+    "name": "Senegal",
+    "abbr": "SEN",
+    "ethnicity": "Senegalais"
+  },
+  {
+    "id": 166,
+    "name": "Serbia",
+    "abbr": "SER",
+    "ethnicity": "Serbian"
+  },
+  {
+    "id": 167,
+    "name": "Seychelles",
+    "abbr": "SEY",
+    "ethnicity": "Seychellois"
+  },
+  {
+    "id": 168,
+    "name": "Sierra Leone",
+    "abbr": "SLE",
+    "ethnicity": "Sierra Leonean"
+  },
+  {
+    "id": 169,
+    "name": "Singapore",
+    "abbr": "SIN",
+    "ethnicity": "Singaporean"
+  },
+  {
+    "id": 232,
+    "name": "Sint Maarten",
+    "abbr": "SIM",
+    "ethnicity": "Sint Maartener"
+  },
+  {
+    "id": 171,
+    "name": "Slovakia",
+    "abbr": "SVK",
+    "ethnicity": "Slovak"
+  },
+  {
+    "id": 172,
+    "name": "Slovenia",
+    "abbr": "SVN",
+    "ethnicity": "Slovene"
+  },
+  {
+    "id": 174,
+    "name": "Solomon Islands",
+    "abbr": "SOL",
+    "ethnicity": "Solomon Islander"
+  },
+  {
+    "id": 175,
+    "name": "Somalia",
+    "abbr": "SOM",
+    "ethnicity": "Somalian"
+  },
+  {
+    "id": 176,
+    "name": "South Africa",
+    "abbr": "RSA",
+    "ethnicity": "South African"
+  },
+  {
+    "id": 177,
+    "name": "South Korea",
+    "abbr": "KOR",
+    "ethnicity": "South Korean"
+  },
+  {
+    "id": 233,
+    "name": "South Sudan",
+    "abbr": "SSU",
+    "ethnicity": "South Sudanese"
+  },
+  {
+    "id": 178,
+    "name": "Spain",
+    "abbr": "ESP",
+    "ethnicity": "Spanish"
+  },
+  {
+    "id": 179,
+    "name": "Sri Lanka",
+    "abbr": "SRI",
+    "ethnicity": "Sri Lankan"
+  },
+  {
+    "id": 249,
+    "name": "St. Helena",
+    "abbr": "STH",
+    "ethnicity": "St. Helenian"
+  },
+  {
+    "id": 180,
+    "name": "St. Kitts & Nevis",
+    "abbr": "SKN",
+    "ethnicity": "Kittitian"
+  },
+  {
+    "id": 158,
+    "name": "St. Lucia",
+    "abbr": "LCA",
+    "ethnicity": "St. Lucian"
+  },
+  {
+    "id": 181,
+    "name": "St. Vincent & The Grenadines",
+    "abbr": "VIN",
+    "ethnicity": "Vincentian"
+  },
+  {
+    "id": 182,
+    "name": "Sudan",
+    "abbr": "SUD",
+    "ethnicity": "Sudanese"
+  },
+  {
+    "id": 183,
+    "name": "Suriname",
+    "abbr": "SUR",
+    "ethnicity": "Surinamer"
+  },
+  {
+    "id": 185,
+    "name": "Sweden",
+    "abbr": "SWE",
+    "ethnicity": "Swedish"
+  },
+  {
+    "id": 186,
+    "name": "Switzerland",
+    "abbr": "SUI",
+    "ethnicity": "Swiss"
+  },
+  {
+    "id": 187,
+    "name": "Syria",
+    "abbr": "SYR",
+    "ethnicity": "Syrian"
+  },
+  {
+    "id": 173,
+    "name": "São Tomé & Principe",
+    "abbr": "STP",
+    "ethnicity": "Santomean"
+  },
+  {
+    "id": 188,
+    "name": "Tahiti & French Polynesia",
+    "abbr": "TAH",
+    "ethnicity": "Tahitian"
+  },
+  {
+    "id": 43,
+    "name": "Taiwan",
+    "abbr": "TPE",
+    "ethnicity": "Taiwanese"
+  },
+  {
+    "id": 189,
+    "name": "Tajikistan",
+    "abbr": "TJK",
+    "ethnicity": "Tajik"
+  },
+  {
+    "id": 190,
+    "name": "Tanzania",
+    "abbr": "TAN",
+    "ethnicity": "Tanzanian"
+  },
+  {
+    "id": 191,
+    "name": "Thailand",
+    "abbr": "THA",
+    "ethnicity": "Thai"
+  },
+  {
+    "id": 85,
+    "name": "The Netherlands",
+    "abbr": "NED",
+    "ethnicity": "Dutch"
+  },
+  {
+    "id": 206,
+    "name": "The United States",
+    "abbr": "USA",
+    "ethnicity": "American"
+  },
+  {
+    "id": 195,
+    "name": "Togo",
+    "abbr": "TOG",
+    "ethnicity": "Togolese"
+  },
+  {
+    "id": 252,
+    "name": "Tokelau",
+    "abbr": "TOK",
+    "ethnicity": "Tokelauan"
+  },
+  {
+    "id": 196,
+    "name": "Tonga",
+    "abbr": "TGA",
+    "ethnicity": "Tongan"
+  },
+  {
+    "id": 197,
+    "name": "Trinidad & Tobago",
+    "abbr": "TRI",
+    "ethnicity": "Trinidadian"
+  },
+  {
+    "id": 198,
+    "name": "Tunisia",
+    "abbr": "TUN",
+    "ethnicity": "Tunisian"
+  },
+  {
+    "id": 199,
+    "name": "Turkey",
+    "abbr": "TUR",
+    "ethnicity": "Turkish"
+  },
+  {
+    "id": 200,
+    "name": "Turkmenistan",
+    "abbr": "TKM",
+    "ethnicity": "Turkmen"
+  },
+  {
+    "id": 236,
+    "name": "Turks & Caicos",
+    "abbr": "TCI",
+    "ethnicity": "Turks & Caicos Islander"
+  },
+  {
+    "id": 221,
+    "name": "Tuvalu",
+    "abbr": "TUV",
+    "ethnicity": "Tuvalean"
+  },
+  {
+    "id": 203,
+    "name": "Uganda",
+    "abbr": "UGA",
+    "ethnicity": "Ugandan"
+  },
+  {
+    "id": 204,
+    "name": "Ukraine",
+    "abbr": "UKR",
+    "ethnicity": "Ukrainian"
+  },
+  {
+    "id": 205,
+    "name": "United Arab Emirates",
+    "abbr": "UAE",
+    "ethnicity": "Emirati"
+  },
+  {
+    "id": 207,
+    "name": "Uruguay",
+    "abbr": "URU",
+    "ethnicity": "Uruguayan"
+  },
+  {
+    "id": 208,
+    "name": "Uzbekistan",
+    "abbr": "UZB",
+    "ethnicity": "Uzbek"
+  },
+  {
+    "id": 209,
+    "name": "Vanuatu",
+    "abbr": "VAN",
+    "ethnicity": "Ni-Vanuatu"
+  },
+  {
+    "id": 225,
+    "name": "Vatican City",
+    "abbr": "VCY",
+    "ethnicity": "Vatican"
+  },
+  {
+    "id": 210,
+    "name": "Venezuela",
+    "abbr": "VEN",
+    "ethnicity": "Venezuelan"
+  },
+  {
+    "id": 211,
+    "name": "Vietnam",
+    "abbr": "VIE",
+    "ethnicity": "Vietnamese"
+  },
+  {
+    "id": 202,
+    "name": "Virgin Islands",
+    "abbr": "VIR",
+    "ethnicity": "Virgin Islander"
+  },
+  {
+    "id": 212,
+    "name": "Wales",
+    "abbr": "WAL",
+    "ethnicity": "Welsh"
+  },
+  {
+    "id": 213,
+    "name": "Wallis & Futuna",
+    "abbr": "WFI",
+    "ethnicity": "Wallisian"
+  },
+  {
+    "id": 218,
+    "name": "Western Sahara",
+    "abbr": "WSH",
+    "ethnicity": "Sahrawi"
+  },
+  {
+    "id": 214,
+    "name": "Yemen",
+    "abbr": "YEM",
+    "ethnicity": "Yemeni"
+  },
+  {
+    "id": 215,
+    "name": "Zambia",
+    "abbr": "ZAM",
+    "ethnicity": "Zambian"
+  },
+  {
+    "id": 216,
+    "name": "Zimbabwe",
+    "abbr": "ZIM",
+    "ethnicity": "Zimbabwean"
+  },
+  {
+    "id": 248,
+    "name": "Åland",
+    "abbr": "ALD",
+    "ethnicity": "Ålander"
+  }
+]

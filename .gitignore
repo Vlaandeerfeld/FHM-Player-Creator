@@ -1,0 +1,23 @@
+# Python / Virtualenvs
+.build_venv/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Build & Packaging Outputs
+build/
+dist/
+
+# Local User Config & Logs
+config.json
+logs/
+.env
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

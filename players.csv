@@ -1,0 +1,4 @@
+first_name,last_name,use_random_name,main_position,secondary_position,template,current_ability,potential,dob,height_inches,weight_pounds,nationality,second_nationality,third_nationality,ethnicity,city_of_birth,junior_preference,preferred_number,shoots,current_team,contracted_to,league_rights
+Carlos,Mendoza,false,Centre,Left Wing,"Centre, Playmaker",3.0,4.5,1900-03-14,72,190,Cuba,USA,,,Havana,Junior,19,Left,,,
+,,true,Goalie,None,"Goaltender, Hybrid, Puckhandler",2.5,4.0,1899-11-02,6'1",188,Canada,,,Canadian,Montreal,College,31,Left,,,
+Mateo,Valdez,false,Left Defenseman,Right Defenseman,"Defenceman, Two-Way, Physical",3.5,4.5,1898-06-28,74,208,USA,Cuba,,,Miami,None,44,Right,,,

@@ -1,0 +1,18 @@
+{
+    "save_file": "MySave",
+    "league_abbr": "NHL",
+    "league_full_name": "National Hockey League",
+    "commish_name": "The Commish",
+    "commish_password": "",
+    "launch_command": "steam://rungameid/2936410",
+    "launch_game": true,
+    "fhm_save_root": "",
+    "players_csv": "players.csv",
+    "auto_save_on_finish": true,
+    "close_game_on_finish": false,
+    "action_delay_sec": 0.35,
+    "step_delay_sec": 1.5,
+    "transition_delay_multiplier": 1.0,
+    "click_delay_multiplier": 1.0,
+    "launch_timeout_sec": 180
+}

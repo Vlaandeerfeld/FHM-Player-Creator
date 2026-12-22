@@ -1,0 +1,9 @@
+PyQt5
+opencv-python
+pyautogui
+pyperclip
+Pillow
+numpy
+rapidfuzz
+rapidocr-onnxruntime
+pyinstaller

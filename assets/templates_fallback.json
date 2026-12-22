@@ -1,0 +1,194 @@
+[
+  {
+    "internal": "TecOff Defenceman (1980)",
+    "display": "Defenceman, Offensive, Non-Physical"
+  },
+  {
+    "internal": "TecTwo Defenceman (1980)",
+    "display": "Defenceman, Two-Way, Non-Physical"
+  },
+  {
+    "internal": "TecDef Defenceman (1980)",
+    "display": "Defenceman, Defensive, Non-Physical"
+  },
+  {
+    "internal": "BalOff Defenceman (1980)",
+    "display": "Defenceman, Offensive"
+  },
+  {
+    "internal": "BalTwo Defenceman (1980)",
+    "display": "Defenceman, Two-Way"
+  },
+  {
+    "internal": "BalDef Defenceman (1980)",
+    "display": "Defenceman, Defensive"
+  },
+  {
+    "internal": "PhyOff Defenceman (1980)",
+    "display": "Defenceman, Offensive, Physical"
+  },
+  {
+    "internal": "PhyTwo Defenceman (1980)",
+    "display": "Defenceman, Two-Way, Physical"
+  },
+  {
+    "internal": "PhyDef Defenceman (1980)",
+    "display": "Defenceman, Defensive, Physical"
+  },
+  {
+    "internal": "Enf Defenceman (1980)",
+    "display": "Defenceman, Enforcer"
+  },
+  {
+    "internal": "StaPuc Goaltender (1980)",
+    "display": "Goaltender, Standup, Puckhandler"
+  },
+  {
+    "internal": "HybPuc Goaltender (1980)",
+    "display": "Goaltender, Hybrid, Puckhandler"
+  },
+  {
+    "internal": "ButPuc Goaltender (1980)",
+    "display": "Goaltender, Butterfly, Puckhandler"
+  },
+  {
+    "internal": "StaNon Goaltender (1980)",
+    "display": "Goaltender, Standup"
+  },
+  {
+    "internal": "HybNon Goaltender (1980)",
+    "display": "Goaltender, Hybrid"
+  },
+  {
+    "internal": "ButNon Goaltender (1980)",
+    "display": "Goaltender, Butterfly"
+  },
+  {
+    "internal": "TecOffPla Centre (1980)",
+    "display": "Centre, Playmaker, Non-Physical"
+  },
+  {
+    "internal": "TecOffBal Centre (1980)",
+    "display": "Centre, Offense-Oriented, Non-Physical"
+  },
+  {
+    "internal": "TecOffGoa Centre (1980)",
+    "display": "Centre, Goalscorer, Non-Physical"
+  },
+  {
+    "internal": "TecTwo Centre (1980)",
+    "display": "Centre, Two-Way, Non-Physical"
+  },
+  {
+    "internal": "TecChe Centre (1980)",
+    "display": "Centre, Checking, Non-Physical"
+  },
+  {
+    "internal": "BalOffPla Centre (1980)",
+    "display": "Centre, Playmaker"
+  },
+  {
+    "internal": "BalOffBal Centre (1980)",
+    "display": "Centre, Offense-Oriented"
+  },
+  {
+    "internal": "BalOffGoa Centre (1980)",
+    "display": "Centre, Goalscorer"
+  },
+  {
+    "internal": "BalTwo Centre (1980)",
+    "display": "Centre, Two-Way"
+  },
+  {
+    "internal": "BalChe Centre (1980)",
+    "display": "Centre, Checking"
+  },
+  {
+    "internal": "PhyOffPla Centre (1980)",
+    "display": "Centre, Playmaker, Physical"
+  },
+  {
+    "internal": "PhyOffBal Centre (1980)",
+    "display": "Centre, Offense-Oriented, Physical"
+  },
+  {
+    "internal": "PhyOffGoa Centre (1980)",
+    "display": "Centre, Goalscorer, Physical"
+  },
+  {
+    "internal": "PhyTwo Centre (1980)",
+    "display": "Centre, Two-Way, Physical"
+  },
+  {
+    "internal": "PhyChe Centre (1980)",
+    "display": "Centre, Checking, Physical"
+  },
+  {
+    "internal": "Enf Centre (1980)",
+    "display": "Centre, Enforcer"
+  },
+  {
+    "internal": "TecOffPla Winger (1980)",
+    "display": "Winger, Playmaker, Non-Physical"
+  },
+  {
+    "internal": "TecOffBal Winger (1980)",
+    "display": "Winger, Offense-Oriented, Non-Physical"
+  },
+  {
+    "internal": "TecOffGoa Winger (1980)",
+    "display": "Winger, Goalscorer, Non-Physical"
+  },
+  {
+    "internal": "TecTwo Winger (1980)",
+    "display": "Winger, Two-Way, Non-Physical"
+  },
+  {
+    "internal": "TecChe Winger (1980)",
+    "display": "Winger, Checking, Non-Physical"
+  },
+  {
+    "internal": "BalOffPla Winger (1980)",
+    "display": "Winger, Playmaker"
+  },
+  {
+    "internal": "BalOffBal Winger (1980)",
+    "display": "Winger, Offense-Oriented"
+  },
+  {
+    "internal": "BalOffGoa Winger (1980)",
+    "display": "Winger, Goalscorer"
+  },
+  {
+    "internal": "BalTwo Winger (1980)",
+    "display": "Winger, Two-Way"
+  },
+  {
+    "internal": "BalChe Winger (1980)",
+    "display": "Winger, Checking"
+  },
+  {
+    "internal": "PhyOffPla Winger (1980)",
+    "display": "Winger, Playmaker, Physical"
+  },
+  {
+    "internal": "PhyOffBal Winger (1980)",
+    "display": "Winger, Offense-Oriented, Physical"
+  },
+  {
+    "internal": "PhyOffGoa Winger (1980)",
+    "display": "Winger, Goalscorer, Physical"
+  },
+  {
+    "internal": "PhyTwo Winger (1980)",
+    "display": "Winger, Two-Way, Physical"
+  },
+  {
+    "internal": "PhyChe Winger (1980)",
+    "display": "Winger, Checking, Physical"
+  },
+  {
+    "internal": "Enf Winger (1980)",
+    "display": "Winger, Enforcer"
+  }
+]
