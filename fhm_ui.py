@@ -611,17 +611,23 @@ class FHMPlayerCreatorBot:
             pyautogui.click(edit_pos[0], edit_pos[1])
             self._sleep_transition(self.step_delay)
 
-        # 3. Click CREATE PLAYER button on League Edit screen
-        cp_btn = ocr_cv.locate_with_fallback(
-            ["CREATE PLAYER"],
-            template_path=tpls.get("create_player_btn"),
-            region=(580, 780, 440, 220),
-            prefer_template=False,
-            threshold=75.0,
-            template_confidence=0.72,
-        )
+        # 3. Click CREATE PLAYER button on League Edit screen (poll up to 5s while screen renders)
+        cp_btn = None
+        btn_deadline = time.time() + 5.0
+        while time.time() < btn_deadline:
+            cp_btn = ocr_cv.locate_with_fallback(
+                ["CREATE PLAYER"],
+                template_path=tpls.get("create_player_btn"),
+                region=(580, 780, 440, 220),
+                prefer_template=False,
+                threshold=75.0,
+                template_confidence=0.72,
+            )
+            if cp_btn:
+                break
+            time.sleep(0.3)
         if not cp_btn:
-            cp_btn = ocr_cv.find_text_on_screen(["CREATE PLAYER"], region=(0, 600, 1400, 460), threshold=75.0)
+            cp_btn = ocr_cv.find_text_on_screen(["CREATE PLAYER"], region=(500, 600, 900, 460), threshold=75.0)
         if not cp_btn:
             raise RuntimeError("Could not find 'CREATE PLAYER' button on League Edit screen.")
 
