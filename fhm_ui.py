@@ -1266,7 +1266,17 @@ class FHMPlayerCreatorBot:
                 continue
 
             nation, league, team = parts
-            n_hit = ocr_cv.find_text_on_screen([nation], region=(880, 640, 420, 400), threshold=74.0, scale=2.0)
+            # Start search strictly below the clicked dropdown button (dd_xy[1] + 14) so a
+            # previously set Current Team containing the nation name (e.g. 'Santiago de Cuba Sharks')
+            # above Contracted To is never matched instead of the dropdown's own region item.
+            dd_y_top = dd_xy[1] + 14
+            n_hit = ocr_cv.find_text_on_screen(
+                [nation],
+                region=(880, dd_y_top, 420, max(200, 1060 - dd_y_top)),
+                threshold=74.0,
+                exact_token=True,
+                scale=2.0,
+            )
             if not n_hit:
                 logger.warning("Could not find region '%s' in team dropdown (attempt %d/%d).", nation, attempt, max_attempts)
                 pyautogui.click(640, 220)
