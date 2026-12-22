@@ -411,6 +411,12 @@ def main(argv=None) -> int:
         print("Launch skipped: switch to FHM 11 on the League Edit page now!")
     print(f"Estimated runtime: ~{format_duration(eta_min)} - {format_duration(eta_max)}")
     print("ABORT TIP: Move mouse to the TOP-LEFT corner of your screen or press Ctrl+C anytime.")
+    if interactive:
+        try:
+            input("\nPress Enter to start the countdown (or Ctrl+C to cancel)...")
+        except (EOFError, KeyboardInterrupt):
+            print("\nCancelled before starting.")
+            return _finish(0)
     for sec in range(countdown_secs, 0, -1):
         print(f"Starting in {sec}...")
         time.sleep(1)
