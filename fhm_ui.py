@@ -1329,6 +1329,8 @@ class FHMPlayerCreatorBot:
         if player.current_team:
             self._select_cascading_team(PLAYER_CURRENT_TEAM_DD, player.current_team)
         if player.contracted_to:
+            pyautogui.click(640, 220)
+            self._sleep_click(0.25, min_sec=0.25)
             self._select_cascading_team(PLAYER_CONTRACTED_TO_DD, player.contracted_to)
 
         if player.league_rights:
