@@ -58,6 +58,117 @@ def setup_logging(log_dir: str) -> str:
     return log_path
 
 
+def has_saved_benchmark(logs_dir: str) -> bool:
+    """Return True if at least one timing benchmark report (`benchmark_*.json`) exists in `logs_dir`."""
+    if not os.path.isdir(logs_dir):
+        return False
+    return any(
+        name.startswith("benchmark_") and name.endswith(".json")
+        for name in os.listdir(logs_dir)
+    )
+
+
+def run_startup_wizard(
+    app_dir: str,
+    cfg: dict,
+    cfg_path: str,
+    csv_path: str,
+    save_dir,
+    nations: list,
+    templates_by_pos: dict,
+    world_date=None,
+    majority_pct: float = 70.0,
+):
+    """
+    Interactive startup flow when launched directly via .exe or .bat:
+      1. If no saved benchmark exists in `logs/`, explain what the timing benchmark does
+         and ask if the user wants to run it now (reloading `config.json` afterward).
+      2. Ask if the user wants to populate `players.csv` using the random player generator.
+         After each batch, ask whether to add another batch, continue to create players, or exit.
+    Returns `(cfg, should_continue)`.
+    """
+    logs_dir = os.path.join(app_dir, "logs")
+
+    # 1. Check for saved timing benchmark
+    if not has_saved_benchmark(logs_dir):
+        print("\n" + "-" * 64)
+        print("TIMING BENCHMARK (FIRST-TIME SETUP)")
+        print(
+            "No saved timing benchmark was found on this PC.\n"
+            "The benchmark cold-launches FHM 11, tests click & transition speeds\n"
+            "down until mistakes appear, reviews the form without saving, and\n"
+            "automatically writes the fastest safe multipliers into config.json."
+        )
+        print("-" * 64)
+        try:
+            ans = input("Would you like to run the timing benchmark now? [y/N]: ").strip().lower()
+        except EOFError:
+            ans = ""
+        if ans in ("y", "yes"):
+            import benchmark_timing
+
+            benchmark_timing.run_benchmark(config_path=cfg_path, write_config=True)
+            try:
+                cfg, cfg_path = load_config(cfg_path)
+                logging.info(
+                    "Reloaded config after benchmark (transition=%.2fx, click=%.2fx).",
+                    float(cfg.get("transition_delay_multiplier", 1.0)),
+                    float(cfg.get("click_delay_multiplier", 1.0)),
+                )
+            except Exception as exc:
+                logging.warning("Could not reload config after benchmark: %s", exc)
+
+    # 2. Ask to populate players.csv using the random player generator
+    print("\n" + "-" * 64)
+    print(f"PLAYER CSV SETUP ({os.path.basename(csv_path)})")
+    print("-" * 64)
+    try:
+        pop_ans = input("Would you like to populate players.csv using the random player generator? [y/N]: ").strip().lower()
+    except EOFError:
+        pop_ans = ""
+
+    if pop_ans in ("y", "yes"):
+        primary_nation = read_league_primary_nation(
+            save_dir,
+            str(cfg.get("league_abbr") or ""),
+            str(cfg.get("league_full_name") or ""),
+        )
+        nations_file_order = None
+        if save_dir:
+            try:
+                nations_file_order = parse_nations_file_order(save_dir)
+            except Exception:
+                nations_file_order = None
+
+        while True:
+            interactive_randomize(
+                default_csv_path=csv_path,
+                nations=nations,
+                templates_by_pos=templates_by_pos,
+                config=cfg,
+                reference_year=world_date.year if world_date else None,
+                primary_nation=primary_nation,
+                nations_file_order=nations_file_order,
+                majority_pct=majority_pct,
+            )
+            print("\nBatch finished! What would you like to do next?")
+            print("  1) Create another batch of players")
+            print("  2) Proceed to create the players in FHM 11")
+            print("  3) Exit")
+            try:
+                choice = input("Choice [2]: ").strip().lower()
+            except EOFError:
+                choice = "2"
+            if choice in ("1", "another", "a"):
+                continue
+            if choice in ("3", "exit", "q", "quit"):
+                logging.info("User chose to exit after populating %s.", csv_path)
+                return cfg, False
+            break
+
+    return cfg, True
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Standalone FHM 11 Player Creator")
     parser.add_argument("--config", default=None, help="Path to config.json")
@@ -81,6 +192,7 @@ def main(argv=None) -> int:
     parser.add_argument("--append", action="store_true", help="Append generated players instead of overwriting CSV")
     parser.add_argument("--generated-names", action="store_true", help="Populate first/last names instead of FHM random toggle")
     parser.add_argument("--seed", type=int, default=None, help="Optional RNG seed for reproducible --randomize")
+    parser.add_argument("--no-wizard", action="store_true", help="Skip the interactive benchmark/CSV startup wizard")
     parser.add_argument("--no-pause", action="store_true", help="Do not wait for Enter on exit")
     args = parser.parse_args(argv)
 
@@ -146,6 +258,21 @@ def main(argv=None) -> int:
     except Exception as exc:
         logging.error("Failed to load FHM nations/templates metadata: %s", exc)
         return _finish(1)
+
+    if interactive and not args.randomize and not args.no_wizard:
+        cfg, should_continue = run_startup_wizard(
+            app_dir=app_dir,
+            cfg=cfg,
+            cfg_path=cfg_path,
+            csv_path=csv_path,
+            save_dir=save_dir,
+            nations=nations,
+            templates_by_pos=templates_by_pos,
+            world_date=world_date,
+            majority_pct=args.majority_pct,
+        )
+        if not should_continue:
+            return _finish(0)
 
     if args.randomize:
         primary_nation = read_league_primary_nation(

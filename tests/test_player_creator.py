@@ -589,6 +589,55 @@ class TestTimingBenchmark(unittest.TestCase):
         finally:
             os.remove(tmp_path)
 
+    def test_startup_wizard_benchmark_and_csv_batch_loop(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_path = os.path.join(tmpdir, "config.json")
+            csv_path = os.path.join(tmpdir, "players.csv")
+            with open(cfg_path, "w", encoding="utf-8") as fh:
+                import json
+                json.dump(cl.DEFAULT_CONFIG, fh)
+
+            self.assertFalse(app_main.has_saved_benchmark(os.path.join(tmpdir, "logs")))
+
+            # Sequence: run benchmark = y, populate CSV = y, after batch 1 = 1 (another), after batch 2 = 2 (proceed)
+            with patch("builtins.input", side_effect=["y", "y", "1", "2"]), \
+                 patch("benchmark_timing.run_benchmark", return_value=0) as mock_bench, \
+                 patch("main.interactive_randomize", return_value=0) as mock_rand:
+                _cfg, should_continue = app_main.run_startup_wizard(
+                    app_dir=tmpdir,
+                    cfg=dict(cl.DEFAULT_CONFIG),
+                    cfg_path=cfg_path,
+                    csv_path=csv_path,
+                    save_dir=None,
+                    nations=[],
+                    templates_by_pos={},
+                )
+            self.assertTrue(should_continue)
+            mock_bench.assert_called_once()
+            self.assertEqual(mock_rand.call_count, 2)
+
+            # Sequence: populate CSV = y, after batch 1 = 3 (exit)
+            os.makedirs(os.path.join(tmpdir, "logs"), exist_ok=True)
+            with open(os.path.join(tmpdir, "logs", "benchmark_20261222.json"), "w", encoding="utf-8") as fh:
+                fh.write("{}")
+            self.assertTrue(app_main.has_saved_benchmark(os.path.join(tmpdir, "logs")))
+
+            with patch("builtins.input", side_effect=["y", "3"]), \
+                 patch("benchmark_timing.run_benchmark") as mock_bench2, \
+                 patch("main.interactive_randomize", return_value=0) as mock_rand2:
+                _cfg2, should_continue2 = app_main.run_startup_wizard(
+                    app_dir=tmpdir,
+                    cfg=dict(cl.DEFAULT_CONFIG),
+                    cfg_path=cfg_path,
+                    csv_path=csv_path,
+                    save_dir=None,
+                    nations=[],
+                    templates_by_pos={},
+                )
+            self.assertFalse(should_continue2)
+            mock_bench2.assert_not_called()
+            mock_rand2.assert_called_once()
+
 
 if __name__ == "__main__":
     unittest.main()
