@@ -28,6 +28,8 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "launch_command": "steam://rungameid/2936410",
     "launch_game": True,
     "fhm_save_root": "",
+    "fhm_install_dir": "",
+    "ui_skin": "auto",
     "players_csv": "players.csv",
     "auto_save_on_finish": True,
     "save_every_n_players": 25,
@@ -197,6 +199,21 @@ class PlayerSpec:
         return bool(self.current_team or self.contracted_to or self.league_rights)
 
 
+UI_SKIN_OPTIONS = ("auto", "dark", "default")
+
+
+def normalize_ui_skin(val: Any) -> str:
+    """Normalize `ui_skin` config value to `'auto'`, `'dark'`, or `'default'`."""
+    s = str(val or "").strip().lower()
+    if not s:
+        return "auto"
+    if s == "light":
+        return "default"
+    if s in UI_SKIN_OPTIONS:
+        return s
+    raise ValueError(f"Invalid ui_skin '{val}' (expected 'auto', 'dark', or 'default')")
+
+
 def load_config(config_path: Optional[str] = None) -> Tuple[Dict[str, Any], str]:
     """Load `config.json` merged with defaults."""
     path = config_path or os.path.join(get_app_dir(), "config.json")
@@ -209,6 +226,7 @@ def load_config(config_path: Optional[str] = None) -> Tuple[Dict[str, Any], str]
         cfg.update(user_cfg)
     else:
         raise FileNotFoundError(f"Config file not found: {path}")
+    cfg["ui_skin"] = normalize_ui_skin(cfg.get("ui_skin", "auto"))
     return cfg, path
 
 

@@ -263,11 +263,34 @@ class FHMPlayerCreatorBot:
 
         self.ui_dir = os.path.join(get_assets_dir(), "ui")
         self.current_game_year: Optional[int] = None
+
+        self.skin_theme = qt_templates.resolve_skin_theme(
+            requested_skin=str(config.get("ui_skin") or "auto"),
+            fhm_install_dir=str(config.get("fhm_install_dir") or ""),
+        )
+        qt_templates.set_active_skin_theme(self.skin_theme)
+        logger.info(
+            "UI skin resolved: %s (from %s; styling: %s)",
+            self.skin_theme.skin_name,
+            self.skin_theme.detected_from,
+            self.skin_theme.source,
+        )
+
         self.exit_img = os.path.join(self.ui_dir, "Exit.png")
         self.ok_img = os.path.join(self.ui_dir, "OK.png")
         self.cancel_img = os.path.join(self.ui_dir, "Cancel.png")
         self.please_wait_img = os.path.join(self.ui_dir, "PleaseWait.png")
         self.play_img = os.path.join(self.ui_dir, "Play.png")
+        if not self.skin_theme.is_dark:
+            try:
+                self.ok_img = qt_templates.generate_dialog_button_template("OK", theme=self.skin_theme)
+                self.cancel_img = qt_templates.generate_dialog_button_template("CANCEL", theme=self.skin_theme)
+                self.exit_img = qt_templates.generate_exit_button_template("EXIT", theme=self.skin_theme)
+                self.please_wait_img = qt_templates.generate_list_row_template(
+                    "Please wait...", theme=self.skin_theme
+                )
+            except Exception as exc:
+                logger.warning("Could not render Default-skin button templates; falling back to bundled PNGs: %s", exc)
 
     def _sleep_click(self, sec: Optional[float] = None, *, min_sec: float = 0.0) -> None:
         base = self.action_delay if sec is None else sec
@@ -293,14 +316,15 @@ class FHMPlayerCreatorBot:
 
     def prepare_qt_templates(self) -> Dict[str, str]:
         """Pre-generate all dynamic Qt5 Georama-Bold templates for this league/session."""
+        t = self.skin_theme
         tpls = {
-            "league_topbar": qt_templates.generate_topbar_league_template(self.league_abbr),
-            "edit_menu": qt_templates.generate_dropdown_item_template("EDIT"),
-            "create_player_btn": qt_templates.generate_button_template("CREATE PLAYER"),
-            "create_player_hdr": qt_templates.generate_modal_header_template("CREATE PLAYER"),
-            "save_btn": qt_templates.generate_button_template("SAVE"),
-            "save_row": qt_templates.generate_list_row_template(self.save_file),
-            "commish_row": qt_templates.generate_list_row_template(self.commish_name),
+            "league_topbar": qt_templates.generate_topbar_league_template(self.league_abbr, theme=t),
+            "edit_menu": qt_templates.generate_dropdown_item_template("EDIT", theme=t),
+            "create_player_btn": qt_templates.generate_button_template("CREATE PLAYER", theme=t),
+            "create_player_hdr": qt_templates.generate_modal_header_template("CREATE PLAYER", theme=t),
+            "save_btn": qt_templates.generate_button_template("SAVE", theme=t),
+            "save_row": qt_templates.generate_list_row_template(self.save_file, theme=t),
+            "commish_row": qt_templates.generate_list_row_template(self.commish_name, theme=t),
         }
         return tpls
 
@@ -715,10 +739,15 @@ class FHMPlayerCreatorBot:
         self._sleep(0.12)
 
     def is_checkbox_checked(self, x: int, y: int) -> bool:
-        bgr, _, _ = ocr_cv.capture_region_bgr((x - 7, y - 7, 14, 14))
+        if self.skin_theme.is_dark:
+            bgr, _, _ = ocr_cv.capture_region_bgr((x - 7, y - 7, 14, 14))
+            gray = bgr.mean(axis=2)
+            # Dark skin: checkmark renders bright pixels (>150) inside the dark (~40) checkbox
+            return float(np.mean(gray > 140)) > 0.10
+        bgr, _, _ = ocr_cv.capture_region_bgr((x - 5, y - 5, 10, 10))
         gray = bgr.mean(axis=2)
-        # Checkmark renders bright pixels (>150) inside the dark (~40) checkbox
-        return float(np.mean(gray > 140)) > 0.10
+        # Default skin: white unchecked interior vs dark filled/checked interior
+        return float(np.mean(gray < 120)) > 0.10
 
     def set_checkbox(self, x: int, y: int, desired: bool) -> None:
         current = self.is_checkbox_checked(x, y)

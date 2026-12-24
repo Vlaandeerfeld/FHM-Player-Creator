@@ -7,6 +7,8 @@
     "launch_command": "steam://rungameid/2936410",
     "launch_game": true,
     "fhm_save_root": "",
+    "fhm_install_dir": "",
+    "ui_skin": "auto",
     "players_csv": "players.csv",
     "auto_save_on_finish": true,
     "save_every_n_players": 25,

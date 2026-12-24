@@ -43,6 +43,7 @@ from fhm_dat_reader import (
     resolve_fhm_save_dir,
 )
 from fhm_ui import FHMPlayerCreatorBot, NotJulyFirstError, check_screen_resolution
+import qt_templates
 
 
 def setup_logging(log_dir: str) -> str:
@@ -202,6 +203,7 @@ def main(argv=None) -> int:
     parser.add_argument("--generated-names", action="store_true", help="Populate first/last names instead of FHM random toggle")
     parser.add_argument("--seed", type=int, default=None, help="Optional RNG seed for reproducible --randomize")
     parser.add_argument("--no-wizard", action="store_true", help="Skip the interactive benchmark/CSV startup wizard")
+    parser.add_argument("--skin", choices=("auto", "dark", "default"), default=None, help="Override UI skin from config.json (auto, dark, or default)")
     parser.add_argument("--no-pause", action="store_true", help="Do not wait for Enter on exit")
     args = parser.parse_args(argv)
 
@@ -233,6 +235,22 @@ def main(argv=None) -> int:
     except Exception as exc:
         logging.error("Failed to load config.json: %s", exc)
         return _finish(1)
+
+    if args.skin:
+        cfg["ui_skin"] = args.skin
+    skin_theme = qt_templates.resolve_skin_theme(
+        requested_skin=str(cfg.get("ui_skin") or "auto"),
+        fhm_install_dir=str(cfg.get("fhm_install_dir") or ""),
+        detected_from_override=("cli" if args.skin else None),
+    )
+    qt_templates.set_active_skin_theme(skin_theme)
+    logging.info(
+        "UI skin: %s (config=%s, via %s, source=%s)",
+        skin_theme.skin_name,
+        cfg.get("ui_skin", "auto"),
+        skin_theme.detected_from,
+        skin_theme.source,
+    )
 
     csv_path = args.csv or cfg.get("players_csv") or "players.csv"
     if not os.path.isabs(csv_path):
@@ -410,6 +428,7 @@ def main(argv=None) -> int:
     print(f"  Launch Game       : {'Yes' if not skip_launch else 'No (starts directly on League Edit page)'}")
     print(f"  Commissioner      : {cfg.get('commish_name')} (password {'set' if cfg.get('commish_password') else 'none'})")
     print(f"  Screen Resolution : {sw}x{sh}{' (OK)' if res_ok else ' (WARNING: expected 1920x1080)'}")
+    print(f"  UI Skin           : {skin_theme.skin_name} (mode: {cfg.get('ui_skin', 'auto')}, via {skin_theme.detected_from})")
     if world_date:
         tag = "OK - July 1st" if (world_date.month, world_date.day) == (7, 1) else "WARNING - NOT July 1st"
         print(f"  Save Date (disk)  : {world_date.strftime('%B %d, %Y')} ({tag})")

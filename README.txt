@@ -15,6 +15,8 @@ HOW TO USE
      - league_full_name   : Full league name, e.g. "Cuban Hockey Enterprise"
      - commish_name       : Commissioner name in Select Manager
      - commish_password   : Commissioner password (leave "" if none)
+     - ui_skin            : "auto" (detects FHM 11's active skin from settings.dat), "dark", or "default"
+     - fhm_install_dir    : Optional override path to FHM 11 install folder (leave "" to auto-locate)
      - auto_save_on_finish: true or false
      - transition_delay_multiplier : Speed multiplier for major screen/modal transitions (default 1.0; e.g. 0.7 = faster, 1.5 = slower)
      - click_delay_multiplier      : Speed multiplier for clicks, typing, and dropdowns (default 1.0; e.g. 0.7 = faster, 1.5 = slower)
@@ -55,5 +57,9 @@ TIPS
       FHMPlayerCreator.exe --dry-run
 - If FHM 11 is already open and logged in on the main screen, run:
       FHMPlayerCreator.exe --skip-launch
+- To override the active UI skin without editing config.json:
+      FHMPlayerCreator.exe --skin default
+      FHMPlayerCreator.exe --skin dark
+      FHMPlayerCreator.exe --skin auto
 - To resume an interrupted large batch starting from player #N:
       FHMPlayerCreator.exe --start-row N

@@ -679,5 +679,200 @@ class TestTimingBenchmark(unittest.TestCase):
         self.assertEqual(mock_save.call_count, 3)
 
 
+class TestUiSkinResolutionAndTemplates(unittest.TestCase):
+    def test_normalize_ui_skin_and_example_config(self):
+        self.assertEqual(cl.normalize_ui_skin("auto"), "auto")
+        self.assertEqual(cl.normalize_ui_skin("DARK"), "dark")
+        self.assertEqual(cl.normalize_ui_skin("default"), "default")
+        self.assertEqual(cl.normalize_ui_skin("light"), "default")
+        self.assertEqual(cl.normalize_ui_skin(""), "auto")
+        with self.assertRaises(ValueError):
+            cl.normalize_ui_skin("neon")
+
+        cfg, _ = cl.load_config(os.path.join(PROJECT_ROOT, "config.example.json"))
+        self.assertEqual(cfg["ui_skin"], "auto")
+        self.assertIn("fhm_install_dir", cfg)
+
+    def test_detect_active_fhm_skin_from_settings_dat(self):
+        import struct
+
+        def _make_qstring(s: str) -> bytes:
+            raw = s.encode("utf-16be")
+            return struct.pack(">I", len(raw)) + raw
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            cfg_dir = os.path.join(tmpdir, "config")
+            os.makedirs(cfg_dir, exist_ok=True)
+            settings_path = os.path.join(cfg_dir, "settings.dat")
+
+            # Missing file
+            self.assertIsNone(qt_templates.detect_active_fhm_skin(pref_dir=tmpdir))
+
+            # Empty file
+            with open(settings_path, "wb") as fh:
+                fh.write(b"")
+            self.assertIsNone(qt_templates.detect_active_fhm_skin(pref_dir=tmpdir))
+
+            # dark QString
+            with open(settings_path, "wb") as fh:
+                fh.write(b"\x00\x01\x02\x03" + _make_qstring("dark") + b"\x04\x05")
+            self.assertEqual(qt_templates.detect_active_fhm_skin(pref_dir=tmpdir), "dark")
+
+            # default QString
+            with open(settings_path, "wb") as fh:
+                fh.write(b"\x00\x01\x02\x03" + _make_qstring("default") + b"\x04\x05")
+            self.assertEqual(qt_templates.detect_active_fhm_skin(pref_dir=tmpdir), "default")
+
+    def test_load_skin_theme_from_synthetic_qss_and_pngs(self):
+        import numpy as np
+
+        def _write_png(path: str, rgb, size=(40, 40), top_rgb=None):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            arr = np.zeros((size[1], size[0], 3), dtype=np.uint8)
+            arr[:, :] = (rgb[2], rgb[1], rgb[0])
+            if top_rgb is not None:
+                arr[:28, :] = (top_rgb[2], top_rgb[1], top_rgb[0])
+            ok, enc = cv2.imencode(".png", arr)
+            self.assertTrue(ok)
+            enc.tofile(path)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            # Dark skin
+            dark_dir = os.path.join(tmpdir, "dark")
+            os.makedirs(dark_dir, exist_ok=True)
+            _write_png(os.path.join(dark_dir, "buttons", "panel_button_up.png"), (60, 62, 64))
+            _write_png(os.path.join(dark_dir, "dialog_buttons", "dialog_btn_up.png"), (58, 59, 60))
+            _write_png(os.path.join(dark_dir, "dialog_background", "dialog_background.png"), (40, 41, 42), size=(60, 80), top_rgb=(110, 108, 109))
+            _write_png(os.path.join(dark_dir, "upper_area", "top_menu_up.png"), (30, 31, 32))
+            with open(os.path.join(dark_dir, "dark.qss"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "/* comment */\n"
+                    "QMenu#UpperAreaMenu::item\n{\n  background: #999999;\n  color: black;\n}\n"
+                    "QPushButton#action_button\n{\n  color: #fefefe;\n  border-image: url([%SKINPATH]/buttons/panel_button_up.png);\n}\n"
+                    "QPushButton#dialog_button_ok\n{\n  color: #fefefe;\n  border-image: url([%SKINPATH]/dialog_buttons/dialog_btn_up.png);\n}\n"
+                    "QLabel#dialog_header\n{\n  color: #fefefe;\n}\n"
+                    "QWidget#Popup\n{\n  border-image: url([%SKINPATH]/dialog_background/dialog_background.png);\n}\n"
+                    "QLabel#HeaderLabelBlack\n{\n  color: white;\n}\n"
+                    "QPushButton#start_screen_exit\n{\n  background-color: black;\n  color: white;\n}\n"
+                )
+            dark_theme = qt_templates.load_skin_theme_from_qss("dark", dark_dir, detected_from="config")
+            self.assertTrue(dark_theme.is_dark)
+            self.assertEqual(dark_theme.button_bg, (60, 62, 64))
+            self.assertEqual(dark_theme.button_fg, (254, 254, 254))
+            self.assertEqual(dark_theme.list_row_bg, (40, 41, 42))
+            self.assertEqual(dark_theme.list_row_fg, (255, 255, 255))
+            self.assertEqual(dark_theme.modal_header_bg, (110, 108, 109))
+
+            # Default skin
+            def_dir = os.path.join(tmpdir, "default")
+            os.makedirs(def_dir, exist_ok=True)
+            _write_png(os.path.join(def_dir, "buttons", "panel_button_up.png"), (190, 190, 190))
+            _write_png(os.path.join(def_dir, "dialog_background", "dialog_background.png"), (255, 255, 255), size=(60, 80), top_rgb=(0, 0, 0))
+            _write_png(os.path.join(def_dir, "upper_area", "top_menu_up.png"), (38, 38, 38))
+            with open(os.path.join(def_dir, "default.qss"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "QMenu#UpperAreaMenu::item\n{\n  background: #cccccc;\n  color: black;\n}\n"
+                    "QPushButton#action_button\n{\n  color: black;\n  border-image: url([%SKINPATH]/buttons/panel_button_up.png);\n}\n"
+                    "QPushButton#dialog_button_ok\n{\n  color: black;\n  border-image: url([%SKINPATH]/buttons/panel_button_up.png);\n}\n"
+                    "QLabel#dialog_header\n{\n  color: #FEFEF4;\n}\n"
+                    "QWidget#Popup\n{\n  border-image: url([%SKINPATH]/dialog_background/dialog_background.png);\n}\n"
+                    "QLabel#HeaderLabelBlack\n{\n  color: black;\n}\n"
+                    "QPushButton#start_screen_exit\n{\n  background-color: #FEFEF4;\n  color: black;\n}\n"
+                )
+            def_theme = qt_templates.load_skin_theme_from_qss("default", def_dir, detected_from="config")
+            self.assertFalse(def_theme.is_dark)
+            self.assertEqual(def_theme.button_bg, (190, 190, 190))
+            self.assertEqual(def_theme.button_fg, (0, 0, 0))
+            self.assertEqual(def_theme.list_row_bg, (255, 255, 255))
+            self.assertEqual(def_theme.list_row_fg, (0, 0, 0))
+            self.assertEqual(def_theme.modal_header_bg, (0, 0, 0))
+            self.assertEqual(def_theme.modal_header_fg, (254, 254, 244))
+
+    def test_resolve_skin_theme_fallback_and_live_qss(self):
+        with patch("qt_templates.find_fhm_install_dir", return_value=None), \
+             patch("qt_templates.detect_active_fhm_skin", return_value=None):
+            t = qt_templates.resolve_skin_theme("auto")
+            self.assertEqual(t.skin_name, "dark")
+            self.assertEqual(t.source, "builtin fallback")
+            self.assertEqual(t.detected_from, "fallback")
+
+        with patch("qt_templates.find_fhm_install_dir", return_value=None):
+            t_def = qt_templates.resolve_skin_theme("default")
+            self.assertEqual(t_def.skin_name, "default")
+            self.assertFalse(t_def.is_dark)
+            self.assertEqual(t_def.detected_from, "config")
+
+        install_dir = qt_templates.find_fhm_install_dir()
+        if not install_dir:
+            self.skipTest("FHM 11 install directory not present locally")
+        live_dark = qt_templates.resolve_skin_theme("dark", fhm_install_dir=install_dir)
+        live_default = qt_templates.resolve_skin_theme("default", fhm_install_dir=install_dir)
+        self.assertTrue(live_dark.is_dark)
+        self.assertIn("dark.qss", live_dark.source.lower())
+        self.assertFalse(live_default.is_dark)
+        self.assertIn("default.qss", live_default.source.lower())
+        # Ensure high foreground/background contrast on key surfaces
+        for theme in (live_dark, live_default):
+            self.assertGreater(
+                abs(qt_templates._rgb_luminance(theme.button_bg) - qt_templates._rgb_luminance(theme.button_fg)),
+                80.0,
+            )
+            self.assertGreater(
+                abs(qt_templates._rgb_luminance(theme.list_row_bg) - qt_templates._rgb_luminance(theme.list_row_fg)),
+                80.0,
+            )
+
+    def test_rendered_templates_reflect_dark_vs_default_luminance(self):
+        dark_t = qt_templates.BUILTIN_SKIN_THEMES["dark"]
+        def_t = qt_templates.BUILTIN_SKIN_THEMES["default"]
+
+        for fn, arg in (
+            (qt_templates.generate_button_template, "CREATE PLAYER"),
+            (qt_templates.generate_list_row_template, "MySave"),
+        ):
+            p_dark = fn(arg, theme=dark_t)
+            p_def = fn(arg, theme=def_t)
+            img_dark = cv2.imread(p_dark)
+            img_def = cv2.imread(p_def)
+            self.assertIsNotNone(img_dark)
+            self.assertIsNotNone(img_def)
+            self.assertLess(float(img_dark.mean()), 128.0)
+            self.assertGreater(float(img_def.mean()), 128.0)
+
+    def test_checkbox_polarity_dark_vs_default(self):
+        import numpy as np
+
+        bot_dark = FHMPlayerCreatorBot(
+            config=dict(cl.DEFAULT_CONFIG, ui_skin="dark"),
+            nations=[],
+            templates_by_pos={},
+            dry_run=True,
+        )
+        bot_def = FHMPlayerCreatorBot(
+            config=dict(cl.DEFAULT_CONFIG, ui_skin="default"),
+            nations=[],
+            templates_by_pos={},
+            dry_run=True,
+        )
+
+        # Dark: dark box unchecked (False), bright pixels checked (True)
+        dark_unchecked = np.full((14, 14, 3), 45, dtype=np.uint8)
+        dark_checked = np.full((14, 14, 3), 45, dtype=np.uint8)
+        dark_checked[3:10, 3:10] = 220
+        with patch("fhm_ui.ocr_cv.capture_region_bgr", return_value=(dark_unchecked, 0, 0)):
+            self.assertFalse(bot_dark.is_checkbox_checked(100, 100))
+        with patch("fhm_ui.ocr_cv.capture_region_bgr", return_value=(dark_checked, 0, 0)):
+            self.assertTrue(bot_dark.is_checkbox_checked(100, 100))
+
+        # Default: white box unchecked (False), dark interior checked (True)
+        def_unchecked = np.full((10, 10, 3), 255, dtype=np.uint8)
+        def_checked = np.full((10, 10, 3), 255, dtype=np.uint8)
+        def_checked[2:8, 2:8] = 40
+        with patch("fhm_ui.ocr_cv.capture_region_bgr", return_value=(def_unchecked, 0, 0)):
+            self.assertFalse(bot_def.is_checkbox_checked(100, 100))
+        with patch("fhm_ui.ocr_cv.capture_region_bgr", return_value=(def_checked, 0, 0)):
+            self.assertTrue(bot_def.is_checkbox_checked(100, 100))
+
+
 if __name__ == "__main__":
     unittest.main()
