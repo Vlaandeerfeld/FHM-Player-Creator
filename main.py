@@ -204,6 +204,7 @@ def main(argv=None) -> int:
     parser.add_argument("--seed", type=int, default=None, help="Optional RNG seed for reproducible --randomize")
     parser.add_argument("--no-wizard", action="store_true", help="Skip the interactive benchmark/CSV startup wizard")
     parser.add_argument("--skin", choices=("auto", "dark", "default"), default=None, help="Override UI skin from config.json (auto, dark, or default)")
+    parser.add_argument("--error-csv", default=None, help="Output path for failed-players CSV (auto-named next to players.csv if any player errors)")
     parser.add_argument("--no-pause", action="store_true", help="Do not wait for Enter on exit")
     args = parser.parse_args(argv)
 
@@ -463,8 +464,16 @@ def main(argv=None) -> int:
         print(f"Starting in {sec}...")
         time.sleep(1)
 
+    if args.error_csv:
+        error_csv_path = args.error_csv if os.path.isabs(args.error_csv) else os.path.join(app_dir, args.error_csv)
+    else:
+        error_csv_path = os.path.join(
+            os.path.dirname(os.path.abspath(csv_path)),
+            f"failed_players_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
+        )
+
     try:
-        ok, fail = bot.run_all(players, skip_launch=skip_launch)
+        ok, fail = bot.run_all(players, skip_launch=skip_launch, error_csv_path=error_csv_path)
     except NotJulyFirstError as date_err:
         print("\n" + "!" * 64)
         print("  STOPPED: PLAYERS CAN ONLY BE CREATED/EDITED ON JULY 1ST")
@@ -476,6 +485,10 @@ def main(argv=None) -> int:
 
     print("\n" + "=" * 64)
     print(f"DONE  |  Created: {ok}  |  Failed: {fail}  |  Log: {log_path}")
+    if bot.last_error_csv_path:
+        msg = f"ERROR CSV: {bot.last_error_csv_path} ({len(bot.error_records)} player(s) for manual review)"
+        print(msg)
+        logging.warning(msg)
     print("=" * 64)
     return _finish(0 if fail == 0 else 2)
 

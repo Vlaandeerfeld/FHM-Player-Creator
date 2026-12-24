@@ -44,6 +44,9 @@ HOW TO USE
      screen or press Ctrl+C in the window.
 
 6. Logs are saved automatically in the "logs" subfolder.
+   If any player fails during creation or team/contract/rights assignment,
+   all of that player's details plus source_row, error_stage, and error_message
+   are saved to "failed_players_<timestamp>.csv" for manual review or re-running.
 
 TIPS
 ----
@@ -61,5 +64,7 @@ TIPS
       FHMPlayerCreator.exe --skin default
       FHMPlayerCreator.exe --skin dark
       FHMPlayerCreator.exe --skin auto
+- To customize the output path for the failed-players error CSV:
+      FHMPlayerCreator.exe --error-csv my_errors.csv
 - To resume an interrupted large batch starting from player #N:
       FHMPlayerCreator.exe --start-row N

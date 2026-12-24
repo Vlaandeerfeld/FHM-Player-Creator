@@ -140,6 +140,9 @@ CSV_COLUMNS = [
     "league_rights",
 ]
 
+ERROR_CSV_EXTRA_COLUMNS = ["source_row", "error_stage", "error_message"]
+ERROR_CSV_COLUMNS = list(CSV_COLUMNS) + ERROR_CSV_EXTRA_COLUMNS
+
 
 def get_app_dir() -> str:
     """Directory holding user-editable files (`config.json`, `players.csv`, `logs/`)."""
@@ -486,7 +489,7 @@ def load_and_validate_players(
     warnings: List[str] = []
     seen_named: Dict[Tuple[str, str, Optional[int], Optional[int], Optional[int]], int] = {}
 
-    known_headers = set(CSV_COLUMNS) | {"dob_day", "dob_month", "dob_year"}
+    known_headers = set(CSV_COLUMNS) | {"dob_day", "dob_month", "dob_year"} | set(ERROR_CSV_EXTRA_COLUMNS)
 
     raw_text: Optional[str] = None
     for enc in ("utf-8-sig", "cp1252"):
@@ -729,6 +732,71 @@ def load_and_validate_players(
             )
 
     return players, errors, warnings
+
+
+def player_spec_to_csv_row(player: PlayerSpec) -> Dict[str, str]:
+    """Serialize a `PlayerSpec` back into a dict matching `CSV_COLUMNS`."""
+    dob_str = ""
+    if player.dob_year and player.dob_month and player.dob_day:
+        dob_str = f"{int(player.dob_year):04d}-{int(player.dob_month):02d}-{int(player.dob_day):02d}"
+    rights_str = (
+        "|".join(f"{k}:{v}" for k, v in player.league_rights.items())
+        if player.league_rights
+        else ""
+    )
+    return {
+        "first_name": player.first_name,
+        "last_name": player.last_name,
+        "use_random_name": "true" if player.use_random_name else "false",
+        "main_position": player.main_position,
+        "secondary_position": player.secondary_position or "",
+        "template": player.template or "",
+        "current_ability": player.current_ability or "",
+        "potential": player.potential or "",
+        "dob": dob_str,
+        "height_inches": str(player.height_inches) if player.height_inches is not None else "",
+        "weight_pounds": str(player.weight_pounds) if player.weight_pounds is not None else "",
+        "nationality": player.nationality or "",
+        "second_nationality": player.second_nationality or "",
+        "third_nationality": player.third_nationality or "",
+        "ethnicity": player.ethnicity or "",
+        "city_of_birth": player.city_of_birth or "",
+        "junior_preference": player.junior_preference or "",
+        "preferred_number": str(player.preferred_number) if player.preferred_number is not None else "",
+        "shoots": player.shoots or "",
+        "current_team": player.current_team or "",
+        "contracted_to": player.contracted_to or "",
+        "league_rights": rights_str,
+    }
+
+
+def write_error_players_csv(error_records: List[Dict[str, Any]], output_path: str) -> Optional[str]:
+    """
+    Write failed player records (`{"player": PlayerSpec, "stage": str, "error": str}`)
+    to a UTF-8-SIG CSV containing all player columns plus `source_row`, `error_stage`,
+    and `error_message`. If `error_records` is empty, removes `output_path` if present
+    and returns `None`.
+    """
+    if not error_records:
+        if output_path and os.path.isfile(output_path):
+            try:
+                os.remove(output_path)
+            except OSError:
+                pass
+        return None
+
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    with open(output_path, "w", encoding="utf-8-sig", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=ERROR_CSV_COLUMNS)
+        writer.writeheader()
+        for rec in error_records:
+            player: PlayerSpec = rec["player"]
+            row = player_spec_to_csv_row(player)
+            row["source_row"] = str(player.row_number)
+            row["error_stage"] = str(rec.get("stage") or "")
+            row["error_message"] = str(rec.get("error") or "")
+            writer.writerow(row)
+    return output_path
 
 
 def estimate_runtime_seconds(

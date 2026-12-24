@@ -874,5 +874,273 @@ class TestUiSkinResolutionAndTemplates(unittest.TestCase):
             self.assertTrue(bot_def.is_checkbox_checked(100, 100))
 
 
+class TestErrorPlayersCsvExport(unittest.TestCase):
+    def setUp(self):
+        assets = os.path.join(PROJECT_ROOT, "assets")
+        self.nations = dr.load_nations(None, os.path.join(assets, "nations_fallback.json"))
+        _, self.templates_by_pos = dr.load_templates(None, os.path.join(assets, "templates_fallback.json"))
+
+    def _sample_player(self, row_number: int = 2, **overrides) -> cl.PlayerSpec:
+        data = dict(
+            row_number=row_number,
+            first_name="Mateo",
+            last_name="Valdez",
+            use_random_name=False,
+            main_position="Left Defenceman",
+            secondary_position="Right Defenceman",
+            template="Defenceman, Two-Way, Physical",
+            current_ability="3.5",
+            potential="4.5",
+            dob_day=28,
+            dob_month=6,
+            dob_year=1898,
+            height_inches=74,
+            weight_pounds=208,
+            nationality="The United States",
+            second_nationality="Cuba",
+            third_nationality="None",
+            ethnicity="American",
+            city_of_birth="Miami",
+            junior_preference="College",
+            preferred_number=44,
+            shoots="Right",
+            current_team="Cuba > Cuban Hockey Enterprise > Havana Habaneros",
+            contracted_to="Free Agent",
+            league_rights={"MHF": "Monterrey Industriales", "CJVC": "Free"},
+        )
+        data.update(overrides)
+        return cl.PlayerSpec(**data)
+
+    def test_write_error_players_csv_roundtrip_and_empty_noop(self):
+        import csv
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            err_path = os.path.join(tmpdir, "failed_players_test.csv")
+            # Empty list -> no file created, returns None
+            self.assertIsNone(cl.write_error_players_csv([], err_path))
+            self.assertFalse(os.path.exists(err_path))
+
+            player = self._sample_player(row_number=7)
+            written = cl.write_error_players_csv(
+                [{"player": player, "stage": "assign_team", "error": "Team not found"}],
+                err_path,
+            )
+            self.assertEqual(written, err_path)
+            self.assertTrue(os.path.isfile(err_path))
+
+            with open(err_path, "r", encoding="utf-8-sig", newline="") as fh:
+                reader = csv.DictReader(fh)
+                self.assertEqual(reader.fieldnames, cl.ERROR_CSV_COLUMNS)
+                rows = list(reader)
+            self.assertEqual(len(rows), 1)
+            r = rows[0]
+            self.assertEqual(r["first_name"], "Mateo")
+            self.assertEqual(r["last_name"], "Valdez")
+            self.assertEqual(r["use_random_name"], "false")
+            self.assertEqual(r["dob"], "1898-06-28")
+            self.assertEqual(r["height_inches"], "74")
+            self.assertEqual(r["weight_pounds"], "208")
+            self.assertEqual(r["current_team"], "Cuba > Cuban Hockey Enterprise > Havana Habaneros")
+            self.assertEqual(r["contracted_to"], "Free Agent")
+            self.assertEqual(r["league_rights"], "MHF:Monterrey Industriales|CJVC:Free")
+            self.assertEqual(r["source_row"], "7")
+            self.assertEqual(r["error_stage"], "assign_team")
+            self.assertEqual(r["error_message"], "Team not found")
+
+            # Re-feed straight back into load_and_validate_players with 0 errors and 0 warnings
+            reloaded, errs, warns = cl.load_and_validate_players(
+                err_path, self.nations, self.templates_by_pos
+            )
+            self.assertEqual(errs, [])
+            self.assertEqual(warns, [])
+            self.assertEqual(len(reloaded), 1)
+            self.assertEqual(reloaded[0].dob_year, 1898)
+            self.assertEqual(reloaded[0].league_rights, {"MHF": "Monterrey Industriales", "CJVC": "Free"})
+
+            # Writing empty list later cleans up the existing file
+            self.assertIsNone(cl.write_error_players_csv([], err_path))
+            self.assertFalse(os.path.exists(err_path))
+
+    def test_create_player_error_modal_raises_and_exports_csv(self):
+        import csv
+        from fhm_ui import PlayerCreationError
+
+        cfg = dict(cl.DEFAULT_CONFIG, action_delay_sec=0.0, step_delay_sec=0.0, auto_save_on_finish=False)
+        bot = FHMPlayerCreatorBot(cfg, self.nations, self.templates_by_pos, dry_run=False)
+        bot._sleep = lambda _sec=None: None
+        bot._sleep_transition = lambda _sec=None, **kw: None
+
+        p1 = self._sample_player(row_number=2, first_name="Bad", last_name="Popup", current_team=None, contracted_to=None, league_rights={})
+        p2 = self._sample_player(row_number=3, first_name="Good", last_name="Player", current_team=None, contracted_to=None, league_rights={})
+
+        # Direct test: fill_create_player_form raises PlayerCreationError when error modal appears
+        with patch("fhm_ui.pyautogui") as mock_gui, \
+             patch.object(bot, "set_checkbox"), \
+             patch.object(bot, "paste_text_field"), \
+             patch.object(bot, "select_dropdown_by_index", return_value=True), \
+             patch.object(bot, "select_secondary_position_dropdown", return_value=True), \
+             patch.object(bot, "select_ability_dropdown", return_value=True), \
+             patch.object(bot, "select_day_dropdown", return_value=True), \
+             patch.object(bot, "select_month_dropdown", return_value=True), \
+             patch.object(bot, "select_year_dropdown", return_value=True), \
+             patch.object(bot, "set_numeric_spinbox"), \
+             patch.object(bot, "select_dropdown_by_typing", return_value=True), \
+             patch.object(bot, "set_city_of_birth", return_value=True), \
+             patch.object(bot, "select_junior_preference_dropdown", return_value=True), \
+             patch.object(bot, "select_hand_dropdown", return_value=True), \
+             patch.object(bot, "check_and_dismiss_error_modal", return_value="ERROR Invalid player name"):
+            with self.assertRaises(PlayerCreationError) as ctx:
+                bot.fill_create_player_form(p1, DEFAULT_MODAL_ANCHOR, submit=True)
+            self.assertIn("Invalid player name", str(ctx.exception))
+            mock_gui.click.assert_called()
+
+        # run_all catches PlayerCreationError, continues to p2, and exports p1 to CSV
+        import pyautogui as pg
+        with tempfile.TemporaryDirectory() as tmpdir:
+            err_csv = os.path.join(tmpdir, "failed.csv")
+
+            def fake_fill(player, _anchor, submit=True):
+                if player.first_name == "Bad":
+                    raise PlayerCreationError("FHM error popup while creating player: Invalid player name")
+
+            with patch("fhm_ui._is_game_running", return_value=True), \
+                 patch("fhm_ui.pyautogui") as mock_gui, \
+                 patch.object(bot, "prepare_qt_templates", return_value={}), \
+                 patch.object(bot, "verify_is_july_first", return_value=(True, "July 1, 1917")), \
+                 patch.object(bot, "open_create_player_popup", return_value=DEFAULT_MODAL_ANCHOR), \
+                 patch.object(bot, "fill_create_player_form", side_effect=fake_fill), \
+                 patch.object(bot, "dismiss_unexpected_modal", return_value=False):
+                mock_gui.FailSafeException = pg.FailSafeException
+                ok, fail = bot.run_all([p1, p2], skip_launch=True, error_csv_path=err_csv)
+
+            self.assertEqual((ok, fail), (1, 1))
+            self.assertEqual(bot.last_error_csv_path, err_csv)
+            with open(err_csv, "r", encoding="utf-8-sig", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["first_name"], "Bad")
+            self.assertEqual(rows[0]["source_row"], "2")
+            self.assertEqual(rows[0]["error_stage"], "create_player")
+            self.assertIn("Invalid player name", rows[0]["error_message"])
+
+    def test_team_assignment_failure_exports_csv_and_saves_created_player(self):
+        import csv
+        from fhm_ui import TeamAssignmentError
+
+        cfg = dict(cl.DEFAULT_CONFIG, action_delay_sec=0.0, step_delay_sec=0.0, auto_save_on_finish=True, save_every_n_players=0)
+        bot = FHMPlayerCreatorBot(cfg, self.nations, self.templates_by_pos, dry_run=False)
+        bot._sleep = lambda _sec=None: None
+        bot._sleep_click = lambda _sec=None, **kw: None
+        bot._sleep_transition = lambda _sec=None, **kw: None
+
+        player = self._sample_player(row_number=5, league_rights={"MHF": "Missing Team"})
+
+        def fake_select_team(_xy, spec, max_attempts=2):
+            bot._last_team_error = f"Could not find team in '{spec}'"
+            return False
+
+        # Direct test: apply_post_creation_edits raises TeamAssignmentError detailing all failures
+        with patch("fhm_ui.pyautogui"), \
+             patch("fhm_ui.ocr_cv.find_text_on_screen", return_value=None), \
+             patch("fhm_ui.ocr_cv.locate_with_fallback", return_value=None), \
+             patch("fhm_ui.ocr_cv.capture_region_bgr", return_value=(cv2.UMat(), 0, 0)), \
+             patch("fhm_ui.ocr_cv.ocr_image", return_value=[]), \
+             patch.object(bot, "_select_cascading_team", side_effect=fake_select_team), \
+             patch.object(bot, "confirm_attention_popup", return_value=False):
+            with self.assertRaises(TeamAssignmentError) as ctx:
+                bot.apply_post_creation_edits(player, {})
+            msg = str(ctx.exception)
+            self.assertIn("current_team", msg)
+            self.assertIn("contracted_to", msg)
+            self.assertIn("league_rights", msg)
+            self.assertIn("SAVE confirmation", msg)
+
+        # run_all records assign_team failure, exports CSV, and still triggers save_game()
+        import pyautogui as pg
+        with tempfile.TemporaryDirectory() as tmpdir:
+            err_csv = os.path.join(tmpdir, "failed_team.csv")
+            with patch("fhm_ui._is_game_running", return_value=True), \
+                 patch("fhm_ui.pyautogui") as mock_gui, \
+                 patch.object(bot, "prepare_qt_templates", return_value={}), \
+                 patch.object(bot, "verify_is_july_first", return_value=(True, "July 1, 1917")), \
+                 patch.object(bot, "open_create_player_popup", return_value=DEFAULT_MODAL_ANCHOR), \
+                 patch.object(bot, "fill_create_player_form"), \
+                 patch.object(bot, "apply_post_creation_edits", side_effect=TeamAssignmentError("Player created, but team/edit assignment failed: current_team missing")), \
+                 patch.object(bot, "dismiss_unexpected_modal", return_value=False), \
+                 patch.object(bot, "save_game") as mock_save:
+                mock_gui.FailSafeException = pg.FailSafeException
+                ok, fail = bot.run_all([player], skip_launch=True, error_csv_path=err_csv)
+
+            self.assertEqual((ok, fail), (0, 1))
+            mock_save.assert_called_once()
+            with open(err_csv, "r", encoding="utf-8-sig", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["source_row"], "5")
+            self.assertEqual(rows[0]["error_stage"], "assign_team")
+            self.assertIn("current_team missing", rows[0]["error_message"])
+
+    def test_crash_recovery_clears_error_csv_and_failsafe_exports_aborted(self):
+        import csv
+        import pyautogui as pg
+
+        cfg = dict(cl.DEFAULT_CONFIG, action_delay_sec=0.0, step_delay_sec=0.0, auto_save_on_finish=False, save_every_n_players=0)
+        bot = FHMPlayerCreatorBot(cfg, self.nations, self.templates_by_pos, dry_run=False)
+        players = [
+            self._sample_player(row_number=2, first_name="P1", current_team=None, contracted_to=None, league_rights={}),
+            self._sample_player(row_number=3, first_name="P2", current_team=None, contracted_to=None, league_rights={}),
+            self._sample_player(row_number=4, first_name="P3", current_team=None, contracted_to=None, league_rights={}),
+        ]
+
+        # 1. Transient error followed by crash recovery that succeeds -> no leftover error CSV
+        with tempfile.TemporaryDirectory() as tmpdir:
+            err_csv = os.path.join(tmpdir, "transient.csv")
+            state = {"crashed": False, "alive": True}
+
+            def fake_fill(player, _anchor, submit=True):
+                if player.first_name == "P1" and not state["crashed"]:
+                    state["crashed"] = True
+                    state["alive"] = False
+                    raise RuntimeError("FHM vanished")
+
+            def fake_relaunch(_tpls):
+                state["alive"] = True
+                return True
+
+            with patch("fhm_ui._is_game_running", side_effect=lambda: state["alive"]), \
+                 patch.object(bot, "prepare_qt_templates", return_value={}), \
+                 patch.object(bot, "verify_is_july_first", return_value=(True, "July 1, 1917")), \
+                 patch.object(bot, "open_create_player_popup", return_value=DEFAULT_MODAL_ANCHOR), \
+                 patch.object(bot, "fill_create_player_form", side_effect=fake_fill), \
+                 patch.object(bot, "launch_and_login", side_effect=fake_relaunch):
+                ok, fail = bot.run_all(players, skip_launch=True, error_csv_path=err_csv)
+
+            self.assertEqual((ok, fail), (3, 0))
+            self.assertIsNone(bot.last_error_csv_path)
+            self.assertFalse(os.path.exists(err_csv))
+
+        # 2. FailSafe abort exports remaining players as error_stage="aborted"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            err_csv = os.path.join(tmpdir, "aborted.csv")
+
+            def fake_fill_abort(player, _anchor, submit=True):
+                if player.first_name == "P2":
+                    raise pg.FailSafeException("corner triggered")
+
+            with patch("fhm_ui._is_game_running", return_value=True), \
+                 patch.object(bot, "prepare_qt_templates", return_value={}), \
+                 patch.object(bot, "verify_is_july_first", return_value=(True, "July 1, 1917")), \
+                 patch.object(bot, "open_create_player_popup", return_value=DEFAULT_MODAL_ANCHOR), \
+                 patch.object(bot, "fill_create_player_form", side_effect=fake_fill_abort):
+                ok, fail = bot.run_all(players, skip_launch=True, error_csv_path=err_csv)
+
+            self.assertEqual((ok, fail), (1, 2))
+            self.assertEqual(bot.last_error_csv_path, err_csv)
+            with open(err_csv, "r", encoding="utf-8-sig", newline="") as fh:
+                rows = list(csv.DictReader(fh))
+            self.assertEqual([r["first_name"] for r in rows], ["P2", "P3"])
+            self.assertTrue(all(r["error_stage"] == "aborted" for r in rows))
+
+
 if __name__ == "__main__":
     unittest.main()

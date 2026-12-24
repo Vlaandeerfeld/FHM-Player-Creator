@@ -43,6 +43,7 @@ from config_loader import (
     SHOOTS_OPTIONS,
     PlayerSpec,
     get_assets_dir,
+    write_error_players_csv,
 )
 
 logger = logging.getLogger("fhm_ui")
@@ -140,6 +141,14 @@ class NotJulyFirstError(RuntimeError):
             f"In-game date is '{detected_text}'. Players and leagues can only be edited on July 1st."
         )
         super().__init__(msg)
+
+
+class PlayerCreationError(RuntimeError):
+    """Raised when FHM 11 displays an error popup or fails during CREATE PLAYER."""
+
+
+class TeamAssignmentError(RuntimeError):
+    """Raised when post-creation team, contract, league rights, or SAVE assignment fails."""
 
 
 def parse_topbar_date(raw_text: str) -> Optional[Tuple[int, int, int]]:
@@ -263,6 +272,9 @@ class FHMPlayerCreatorBot:
 
         self.ui_dir = os.path.join(get_assets_dir(), "ui")
         self.current_game_year: Optional[int] = None
+        self._last_team_error: Optional[str] = None
+        self.error_records: List[Dict[str, Any]] = []
+        self.last_error_csv_path: Optional[str] = None
 
         self.skin_theme = qt_templates.resolve_skin_theme(
             requested_skin=str(config.get("ui_skin") or "auto"),
@@ -377,6 +389,38 @@ class FHMPlayerCreatorBot:
             self._sleep_transition(0.4)
             return True
         return False
+
+    def check_and_dismiss_error_modal(self, timeout: float = 1.5) -> Optional[str]:
+        """
+        Check for an unexpected FHM modal dialog (with an OK button) for up to `timeout` seconds.
+        If found, OCRs the dialog text, clicks OK to dismiss it, and returns the message string.
+        Returns `None` if no modal appeared.
+        """
+        deadline = time.time() + max(0.0, timeout)
+        while True:
+            pos = ocr_cv.locate_with_fallback(
+                ["OK"],
+                template_path=self.ok_img,
+                region=(600, 380, 720, 380),
+                prefer_template=True,
+                template_confidence=0.82,
+                exact_token=True,
+            )
+            if pos is not None:
+                raw_text = ""
+                try:
+                    bgr, _, _ = ocr_cv.capture_region_bgr((560, 300, 800, 420))
+                    raw_text = ocr_cv.read_image_text(bgr, scale=2.0)
+                except Exception as exc:
+                    logger.debug("Failed to OCR error modal text: %s", exc)
+                logger.info("Dismissing error modal OK at %s (text=%r)", pos, raw_text)
+                pyautogui.click(pos[0], pos[1])
+                self._sleep_transition(0.4)
+                cleaned = " ".join((raw_text or "").split())
+                return cleaned or "FHM displayed an unexpected error dialog"
+            if time.time() >= deadline:
+                return None
+            time.sleep(0.25)
 
     # ------------------------------------------------------------------
     # Launch & Login
@@ -1216,7 +1260,15 @@ class FHMPlayerCreatorBot:
             logger.info("Clicking CREATE PLAYER OK at %s", ok_xy)
             pyautogui.click(*ok_xy)
             self._sleep_transition(1.0)
-            self.dismiss_unexpected_modal(timeout=1.5)
+            modal_err = self.check_and_dismiss_error_modal(timeout=1.5)
+            if modal_err:
+                logger.error("FHM error popup while creating %s: %s", player.display_name, modal_err)
+                try:
+                    pyautogui.press("escape")
+                    self._sleep(0.3)
+                except Exception:
+                    pass
+                raise PlayerCreationError(f"FHM error popup while creating player: {modal_err}")
 
     def verify_create_player_form(
         self, player: PlayerSpec, anchor: Tuple[int, int]
@@ -1274,9 +1326,11 @@ class FHMPlayerCreatorBot:
           - `'Nation > League > Team'`
         Retries once on miss after closing the dropdown via neutral whitespace click.
         """
+        self._last_team_error = None
         parts = [p.strip() for p in spec.split(">") if p.strip()]
         is_fa = len(parts) == 1 and parts[0].lower() == "free agent"
         if not is_fa and len(parts) != 3:
+            self._last_team_error = f"Invalid team path '{spec}' (expected 'Free Agent' or 'Nation > League > Team')"
             logger.warning("Expected 'Free Agent' or 'Nation > League > Team', got '%s'", spec)
             return False
 
@@ -1289,7 +1343,9 @@ class FHMPlayerCreatorBot:
                 if hit:
                     pyautogui.click(*hit)
                     self._sleep_click(0.35, min_sec=0.3)
+                    self._last_team_error = None
                     return True
+                self._last_team_error = "Could not find 'Free Agent' in team dropdown"
                 logger.warning("Could not find 'Free Agent' in dropdown at %s (attempt %d/%d).", dd_xy, attempt, max_attempts)
                 pyautogui.click(640, 220)
                 self._sleep_click(0.3, min_sec=0.3)
@@ -1308,6 +1364,7 @@ class FHMPlayerCreatorBot:
                 scale=2.0,
             )
             if not n_hit:
+                self._last_team_error = f"Could not find region '{nation}' in team dropdown"
                 logger.warning("Could not find region '%s' in team dropdown (attempt %d/%d).", nation, attempt, max_attempts)
                 pyautogui.click(640, 220)
                 self._sleep_click(0.35, min_sec=0.35)
@@ -1317,6 +1374,7 @@ class FHMPlayerCreatorBot:
 
             l_hit = ocr_cv.find_text_on_screen([league], region=(1100, 580, 520, 470), threshold=74.0, scale=2.0)
             if not l_hit:
+                self._last_team_error = f"Could not find league '{league}' in team dropdown"
                 logger.warning("Could not find league '%s' in cascading team dropdown (attempt %d/%d).", league, attempt, max_attempts)
                 pyautogui.click(640, 220)
                 self._sleep_click(0.35, min_sec=0.35)
@@ -1326,12 +1384,14 @@ class FHMPlayerCreatorBot:
 
             t_hit = ocr_cv.find_text_on_screen([team], region=(1350, 480, 560, 580), threshold=74.0, scale=2.0)
             if not t_hit:
+                self._last_team_error = f"Could not find team '{team}' in team dropdown"
                 logger.warning("Could not find team '%s' in cascading team dropdown (attempt %d/%d).", team, attempt, max_attempts)
                 pyautogui.click(640, 220)
                 self._sleep_click(0.35, min_sec=0.35)
                 continue
             pyautogui.click(*t_hit)
             self._sleep_click(0.35, min_sec=0.3)
+            self._last_team_error = None
             return True
 
         return False
@@ -1366,12 +1426,20 @@ class FHMPlayerCreatorBot:
         pyautogui.click(*(edit_tab or PLAYER_EDIT_TAB))
         self._sleep_transition(1.0, min_sec=0.8)
 
+        errors: List[str] = []
+
         if player.current_team:
-            self._select_cascading_team(PLAYER_CURRENT_TEAM_DD, player.current_team)
+            if not self._select_cascading_team(PLAYER_CURRENT_TEAM_DD, player.current_team):
+                errors.append(
+                    f"current_team '{player.current_team}': {self._last_team_error or 'selection failed'}"
+                )
         if player.contracted_to:
             pyautogui.click(640, 220)
             self._sleep_click(0.25, min_sec=0.25)
-            self._select_cascading_team(PLAYER_CONTRACTED_TO_DD, player.contracted_to)
+            if not self._select_cascading_team(PLAYER_CONTRACTED_TO_DD, player.contracted_to):
+                errors.append(
+                    f"contracted_to '{player.contracted_to}': {self._last_team_error or 'selection failed'}"
+                )
 
         if player.league_rights:
             # Scan visible league abbreviations on the left side of LEAGUE RIGHTS panel
@@ -1388,6 +1456,9 @@ class FHMPlayerCreatorBot:
                 ry = row_map.get(league_key.strip().upper())
                 if ry is None:
                     logger.warning("League Rights row '%s' not found on screen (visible=%s).", league_key, list(row_map))
+                    errors.append(
+                        f"league_rights '{league_key}:{target_team}': league row '{league_key}' not found on screen"
+                    )
                     continue
                 pyautogui.click(1680, ry)
                 self._sleep(0.35)
@@ -1401,6 +1472,9 @@ class FHMPlayerCreatorBot:
                     self._sleep(0.25)
                 else:
                     logger.warning("League Rights option '%s' not found for %s.", target_team, league_key)
+                    errors.append(
+                        f"league_rights '{league_key}:{target_team}': team option '{target_team}' not found"
+                    )
                     pyautogui.press("escape")
                     self._sleep(0.2)
 
@@ -1414,7 +1488,14 @@ class FHMPlayerCreatorBot:
         )
         pyautogui.click(*(save_pos or PLAYER_SAVE_BTN))
         self._sleep_transition(0.6)
-        self.confirm_attention_popup(timeout=5.0)
+        saved_ok = self.confirm_attention_popup(timeout=5.0)
+        if not saved_ok:
+            errors.append("SAVE confirmation dialog was not detected")
+
+        if errors:
+            raise TeamAssignmentError(
+                "Player created, but team/edit assignment failed: " + "; ".join(errors)
+            )
 
     # ------------------------------------------------------------------
     # Save / Exit / Run Loop
@@ -1482,7 +1563,14 @@ class FHMPlayerCreatorBot:
             )
         return steps
 
-    def run_all(self, players: List[PlayerSpec], skip_launch: bool = False) -> Tuple[int, int]:
+    def run_all(
+        self,
+        players: List[PlayerSpec],
+        skip_launch: bool = False,
+        error_csv_path: Optional[str] = None,
+    ) -> Tuple[int, int]:
+        self.error_records = []
+        self.last_error_csv_path = None
         tpls = self.prepare_qt_templates()
         if self.dry_run:
             logger.info("[DRY RUN] Generated %d Qt5 templates cleanly:", len(tpls))
@@ -1505,10 +1593,17 @@ class FHMPlayerCreatorBot:
 
         succeeded_indices = set()
         failed_indices = set()
+        error_records_by_idx: Dict[int, Dict[str, Any]] = {}
         last_saved_idx = 0
         unsaved_since_checkpoint = 0
         consecutive_crashes = 0
         max_crash_recoveries = 3
+
+        def _flush_errors() -> None:
+            ordered = [error_records_by_idx[k] for k in sorted(error_records_by_idx)]
+            self.error_records = ordered
+            if error_csv_path:
+                self.last_error_csv_path = write_error_players_csv(ordered, error_csv_path)
 
         def _recover_from_crash(at_idx: int) -> int:
             nonlocal consecutive_crashes, unsaved_since_checkpoint, do_launch
@@ -1530,6 +1625,8 @@ class FHMPlayerCreatorBot:
             for k in range(resume_idx, at_idx + 1):
                 succeeded_indices.discard(k)
                 failed_indices.discard(k)
+                error_records_by_idx.pop(k, None)
+            _flush_errors()
             unsaved_since_checkpoint = 0
             do_launch = True
             self.launch_and_login(tpls)
@@ -1543,15 +1640,20 @@ class FHMPlayerCreatorBot:
                 continue
 
             player = players[idx - 1]
+            current_stage = "create_player"
+            created_ok = False
             logger.info("=== [%d/%d] Creating %s (%s) ===", idx, len(players), player.display_name, player.main_position)
             try:
                 # When launch_game is False (or --skip-launch), player #1 begins directly on the League Edit page
                 anchor = self.open_create_player_popup(tpls, already_on_league_edit=(not do_launch and idx == 1))
                 self.fill_create_player_form(player, anchor)
+                created_ok = True
                 if player.has_post_creation_edits:
+                    current_stage = "assign_team"
                     self.apply_post_creation_edits(player, tpls)
                 succeeded_indices.add(idx)
                 failed_indices.discard(idx)
+                error_records_by_idx.pop(idx, None)
                 unsaved_since_checkpoint += 1
                 consecutive_crashes = 0
                 logger.info("[%d/%d] SUCCESS: %s", idx, len(players), player.display_name)
@@ -1577,13 +1679,35 @@ class FHMPlayerCreatorBot:
                 logger.error("PyAutoGUI FailSafe triggered (mouse moved to top-left corner). Aborting run.")
                 for rem in range(idx, len(players) + 1):
                     failed_indices.add(rem)
+                    error_records_by_idx[rem] = {
+                        "player": players[rem - 1],
+                        "stage": "aborted",
+                        "error": "Run aborted by PyAutoGUI FailSafe (mouse moved to top-left corner)",
+                    }
+                _flush_errors()
                 break
             except Exception as exc:
-                logger.exception("[%d/%d] FAILED for %s: %s", idx, len(players), player.display_name, exc)
+                logger.exception(
+                    "[%d/%d] FAILED (%s) for %s: %s",
+                    idx,
+                    len(players),
+                    current_stage,
+                    player.display_name,
+                    exc,
+                )
                 if not _is_game_running():
                     idx = _recover_from_crash(idx)
                     continue
                 failed_indices.add(idx)
+                error_records_by_idx[idx] = {
+                    "player": player,
+                    "stage": current_stage,
+                    "error": str(exc),
+                }
+                if created_ok:
+                    # Player was already created in memory; keep checkpoint counter accurate so save preserves them
+                    unsaved_since_checkpoint += 1
+                _flush_errors()
                 # Attempt to dismiss any open modal so next player can proceed
                 try:
                     pyautogui.press("escape")
@@ -1591,11 +1715,34 @@ class FHMPlayerCreatorBot:
                     self.dismiss_unexpected_modal(timeout=1.0)
                 except Exception:
                     pass
+                if (
+                    created_ok
+                    and self.save_every_n_players > 0
+                    and unsaved_since_checkpoint >= self.save_every_n_players
+                    and idx < len(players)
+                ):
+                    logger.info(
+                        "Checkpoint save triggered after player #%d/%d (every %d players).",
+                        idx,
+                        len(players),
+                        self.save_every_n_players,
+                    )
+                    self.save_game()
+                    last_saved_idx = idx
+                    unsaved_since_checkpoint = 0
                 idx += 1
+
+        _flush_errors()
+        if self.last_error_csv_path:
+            logger.warning(
+                "Exported %d error player(s) to %s",
+                len(self.error_records),
+                self.last_error_csv_path,
+            )
 
         succeeded = len(succeeded_indices)
         failed = len(failed_indices)
-        if self.auto_save and succeeded > 0 and unsaved_since_checkpoint > 0:
+        if self.auto_save and unsaved_since_checkpoint > 0:
             self.save_game()
         if self.close_game:
             self.exit_game()

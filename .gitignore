@@ -13,6 +13,7 @@ dist/
 
 # Local User Config & Logs
 config.json
+failed_players_*.csv
 logs/
 .env
 

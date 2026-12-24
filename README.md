@@ -12,6 +12,7 @@ An offline, standalone Windows automation tool for bulk-creating custom players 
 - **Pre-Flight Validation**: Validates `config.json` and `players.csv` against your save's `nations.dat` and `template.dat` (with bundled JSON fallbacks) before launching FHM 11.
 - **July 1st Safety Guard**: Verifies via top-bar OCR that the in-game date is **July 1st** before attempting to edit leagues or create players.
 - **Optional Post-Creation Edits**: Supports assigning `current_team`, `contracted_to` (`"Free Agent"` or `"Nation > League > Team"`), and `league_rights` on the player `EDIT -> BIO/CONTRACT` tab.
+- **Failed-Player Error CSV Export**: Automatically writes any player that fails during creation or team/contract/rights assignment (including unexpected FHM error dialogs) to `failed_players_<timestamp>.csv` with all original player columns plus `source_row`, `error_stage`, and `error_message` for manual review or re-running.
 - **Configurable Speed Multipliers**: Independently scale major screen transitions (`transition_delay_multiplier`) and clicks/typing (`click_delay_multiplier`) while preserving Qt5 double-click safety floors.
 - **Automated Timing Benchmark**: `benchmark_timing.py` cold-launches FHM 11, sweeps speed multipliers down until a mistake appears, OCR-verifies the form before canceling (leaving your save untouched), and writes the fastest safe multipliers into `config.json`.
 - **CSV Randomizer**: Generate realistic randomized `players.csv` batches by position counts (`--forwards`, `--defensemen`, `--goalies`) and weighted nationalities (`--nations`).
@@ -61,6 +62,7 @@ An offline, standalone Windows automation tool for bulk-creating custom players 
    - **Emergency Stop**: Move your mouse to the **top-left corner** of the screen or press `Ctrl+C`.
    - Use `--skip-launch` if FHM 11 is already open and logged in on the main screen.
    - Use `--start-row N` to resume a large batch from row `N`.
+   - Use `--error-csv PATH` to customize where the failed-players CSV is written (only created if at least one player encounters an error; defaults to `failed_players_<timestamp>.csv` next to `players.csv`). Exported error CSVs can also be passed straight back to `--csv`.
 
 ## UI Skin Support (Dark & Default)
 
@@ -70,6 +72,17 @@ The tool supports both official FHM 11 skins (`dark` and `default`):
 - **Manual override**: Set `"ui_skin": "dark"` or `"ui_skin": "default"` in `config.json`, or pass `--skin dark` / `--skin default` / `--skin auto` on the command line.
 - **Stylesheet & asset tailoring**: Reads `<FHM11>\data\skins\<skin>\<skin>.qss` and samples its referenced `[%SKINPATH]` PNG textures (with calibrated built-in fallback palettes if the install folder cannot be found). If FHM 11 is installed in a non-standard location, set `"fhm_install_dir"` in `config.json`.
 - **Checkbox & button polarity**: Automatically switches button templates and `Random Name` checkbox luminance detection to match the active skin.
+
+## Failed-Player Error CSV
+
+If any player encounters an error during creation or post-creation assignment, the tool automatically writes those players to **`failed_players_<timestamp>.csv`** next to `players.csv` (no file is created when every player succeeds).
+
+- **Columns**: All standard `players.csv` columns plus:
+  - `source_row`: Original row number in `players.csv`
+  - `error_stage`: Where the error occurred (`create_player`, `assign_team`, or `aborted` if stopped via PyAutoGUI FailSafe)
+  - `error_message`: Specific error reason (including OCR'd text from unexpected FHM error popups or missing team/league/rights entries)
+- **Note on `assign_team` errors**: When `create_player` succeeded before `assign_team` failed, the player already exists in FHM and is still preserved by checkpoint/final saves — only the team/contract/rights assignment needs manual follow-up.
+- **Custom path & re-running**: Pass `--error-csv PATH` to choose a custom output file. After fixing any bad values, you can pass the exported CSV directly back to `--csv` (`python main.py --csv failed_players_<timestamp>.csv`).
 
 ## Timing Benchmark
 
